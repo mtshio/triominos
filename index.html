@@ -59,7 +59,7 @@ main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) m
 .sh{font-size:13px;color:var(--ink2);padding:0 16px}
 .sf{font-size:13px;color:var(--ink2);padding:0 16px}
 .group{background:var(--card);border-radius:12px;overflow:hidden}
-.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;text-align:left;border-radius:0;position:relative}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;text-align:left;border-radius:0;position:relative}
 .cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .cell:active{background:var(--fill2)}
 .cell .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -78,15 +78,15 @@ main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) m
 #turn{grid-area:turn;display:grid;gap:22px;touch-action:pan-y}
 #turn h2.big{font-size:28px;font-weight:700;padding:0 4px}
 #turn h2.big span{color:var(--blue)}
-.sums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px}
+.sums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;padding:14px}
 @media(max-width:560px){.sums{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.sums button{min-height:58px;padding:0;font-size:24px;font-weight:600;background:var(--fill2);border-radius:10px;transition:background .15s}
+.sums button{min-height:76px;padding:0;font-size:32px;font-weight:600;background:var(--fill2);border-radius:10px;transition:background .15s}
 .sums button.on{background:var(--blue);color:#fff}
-.sums .none{grid-column:1/-1;font-size:17px;font-weight:500;min-height:48px;color:var(--red)}
+.sums .none{grid-column:1/-1;font-size:19px;font-weight:600;min-height:60px;color:var(--red)}
 .sums .none.on{background:var(--red);color:#fff}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:var(--fill);padding:2px;border-radius:10px}
-.seg button{min-height:50px;padding:2px 4px;border-radius:8px;display:grid;place-content:center;line-height:1.15;font-size:15px;font-weight:500;transition:background .15s}
-.seg button small{font-size:12px;color:var(--ink2);font-weight:400}
+.seg button{min-height:66px;padding:4px;border-radius:9px;display:grid;place-content:center;line-height:1.2;font-size:18px;font-weight:500;transition:background .15s}
+.seg button small{font-size:14px;color:var(--ink2);font-weight:400}
 .seg button.on{background:var(--seg);box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a;font-weight:600}
 .segwrap{padding:0}
 .sum-rows .cell{min-height:44px}
@@ -94,9 +94,9 @@ main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) m
 .totrow{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px;border-top:.5px solid var(--sep)}
 .totrow span{font-size:17px;font-weight:600}
 .totrow b{font-size:40px;font-weight:700}
-.save{flex:1;min-height:56px;background:var(--blue);color:#fff;font-size:18px;font-weight:600;border-radius:12px}
-.dock{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:16px;margin:0 -12px;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);border-radius:14px 14px 0 0}
-.dt{display:grid;line-height:1.05;min-width:76px}.dt small{font-size:13px;color:var(--ink2)}.dt b{font-size:30px;font-weight:700}
+.save{flex:1;min-height:76px;background:var(--blue);color:#fff;font-size:22px;font-weight:600;border-radius:12px}
+.dock{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:18px;margin:0 -12px;padding:12px 12px max(10px,env(safe-area-inset-bottom));background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);border-radius:14px 14px 0 0}
+.dt{display:grid;line-height:1.05;min-width:76px}.dt small{font-size:13px;color:var(--ink2)}.dt b{font-size:36px;font-weight:700}
 .empty{padding:14px 16px;color:var(--ink2)}
 </style>
 <section id="turn" aria-live="polite"></section>
