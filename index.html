@@ -45,17 +45,20 @@ h1,h2,h3,p{margin:0}
 </style>
 <header class="navbar">
   <div class="navrow">
-    <div style="display:flex"><button class="tb" data-a="newgame">Nowa gra</button><button class="tb" data-a="stats">Ranking</button></div>
+    <div><button class="tb" data-a="newgame">Nowa gra</button></div>
     <div class="mid" id="rnd">Runda 1</div>
     <div class="r"><button class="tb" id="bUndo" data-a="undo">Cofnij</button><button class="tb" data-a="end" style="font-weight:600">Koniec rundy</button></div>
   </div>
 </header>
-<div class="large"><h1>Triominos</h1></div>
+<div class="large"><h1 id="ttl">Triominos</h1></div>
 
 <style>
 main>style{display:none}
-main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"players" "turn" "log"}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"players turn" "log turn";grid-template-rows:auto 1fr;align-items:start}}
+main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"players" "turn"}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.view{max-width:860px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 28px max(20px,env(safe-area-inset-left));display:grid;gap:24px}
+.view[hidden],main[hidden]{display:none}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"players turn";align-items:start}}
 main>.sec{align-self:start}
 .sec{display:grid;gap:7px}
 .sh{font-size:13px;color:var(--ink2);padding:0 16px}
@@ -107,9 +110,8 @@ main>.sec{align-self:start}
 .tile.bump .sc{animation:bump .5s ease-out}
 @keyframes bump{40%{transform:scale(1.12)}}
 </style>
-<main>
-<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="tiles" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p>
-  <div class="group" style="margin-top:14px"><label class="cell" for="wk"><span class="t">Nie wygaszaj ekranu<br><span class="d" id="wkd"></span></span><input type="checkbox" role="switch" id="wk" class="sw"></label></div></section>
+<main id="vGame">
+<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="tiles" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p></section>
 
 <style>
 #turn{grid-area:turn;display:grid;gap:22px;touch-action:pan-y}
@@ -142,10 +144,38 @@ main>.sec{align-self:start}
 #logl .cell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;min-height:56px}
 #logl .cell .d{grid-column:1;font-size:13px;white-space:normal}
 #logl .cell b{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;font-weight:600}
-#logwrap{max-height:460px;overflow:auto}
+
 </style>
-<section class="sec" style="grid-area:log"><h2 class="sh">Historia</h2><div class="group" id="logwrap"><div id="logl"></div></div></section>
 </main>
+<section class="view" id="vRank" hidden></section>
+<section class="view" id="vHist" hidden><div class="sec"><h2 class="sh" id="histh">Wszystkie zapisane ruchy</h2><div class="group" id="logwrap"><div id="logl"></div></div></div></section>
+<section class="view" id="vSet" hidden>
+  <div class="sec"><h2 class="sh">Ekran</h2><div class="group"><label class="cell" for="wk"><span class="t">Nie wygaszaj ekranu<br><span class="d" id="wkd"></span></span><input type="checkbox" role="switch" id="wk" class="sw"></label></div>
+  <p class="sf">Blokada działa, dopóki aplikacja jest otwarta na ekranie.</p></div>
+  <div class="sec"><h2 class="sh">Gra</h2><div class="group">
+    <button class="cell" data-a="newgame"><span class="t" style="color:var(--blue)">Nowa gra</span></button>
+    <button class="cell" data-a="end"><span class="t" style="color:var(--blue)">Zakończ rundę</span></button>
+    <button class="cell" data-a="undo" id="bUndo2"><span class="t" style="color:var(--blue)">Cofnij ostatni zapis</span></button></div></div>
+  <div class="sec"><h2 class="sh">Zasady punktacji</h2><div class="group">
+    <div class="cell"><span class="t">Kamień</span><span class="d">suma liczb, 0–15</span></div>
+    <div class="cell"><span class="t">Most / Sześciokąt</span><span class="d">+40 / +50</span></div>
+    <div class="cell"><span class="t">Podwójny / Potrójny sześciokąt</span><span class="d">+60 / +70</span></div>
+    <div class="cell"><span class="t">Dobrany kamień</span><span class="d">−5</span></div>
+    <div class="cell"><span class="t">Brak ruchu po 3 dobraniach</span><span class="d">−10</span></div>
+    <div class="cell"><span class="t">Koniec rundy</span><span class="d">+25 i kamienie rywali</span></div></div></div>
+</section>
+<style>
+.tabbar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;width:min(520px,calc(100% - 32px));border-radius:36px;background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge),0 16px 44px var(--gsh)}
+.tabbar button{min-height:58px;padding:4px 2px;border-radius:30px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--ink);transition:background .2s,color .2s}
+.tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--blue);background:light-dark(#ffffffd9,#ffffff26);box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge),0 4px 12px var(--gsh)}
+</style>
+<nav class="tabbar" aria-label="Sekcje">
+  <button data-a="tab" data-v="game" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 21.5 19.5H2.5Z"/><path d="M12 9.5v.01M8.5 15.5v.01M15.5 15.5v.01" stroke-width="2.6"/></svg>Gra</button>
+  <button data-a="tab" data-v="rank"><svg viewBox="0 0 24 24"><path d="M4 20V13M10 20V6M16 20v-9M22 20H2"/></svg>Ranking</button>
+  <button data-a="tab" data-v="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>Historia</button>
+  <button data-a="tab" data-v="set"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>Ustawienia</button>
+</nav>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:5;background:#0006;display:none;place-items:center;padding:16px}
@@ -193,7 +223,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .tile .tag{box-shadow:inset 0 1px 0 #ffffff73,0 3px 8px var(--gsh)}
 .tile .tag.now{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 75%,#fff),var(--blue))}
 .tile .tag.ld{background:linear-gradient(180deg,color-mix(in srgb,var(--orange) 70%,#fff),var(--orange))}
-.dock{bottom:max(12px,env(safe-area-inset-bottom));margin:0;padding:10px 10px 10px 22px;border-radius:30px;background:var(--glass);border:0;box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge),0 14px 40px var(--gsh)}
+.dock{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px);margin:0;padding:10px 10px 10px 22px;border-radius:30px;background:var(--glass);border:0;box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge),0 14px 40px var(--gsh)}
 .save{border-radius:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 72%,#fff),var(--blue) 60%);box-shadow:inset 0 1px 0 #ffffff99,inset 0 -3px 8px #00000026,0 8px 20px color-mix(in srgb,var(--blue) 38%,transparent)}
 .save:disabled{opacity:.35;box-shadow:none}
 #sheet{background:light-dark(#0000002e,#00000073);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -306,7 +336,7 @@ function renderTurn(){
 
 function renderLog(){
   const h=st.hist;
-  $('logl').innerHTML=h.length?h.slice(0,80).map(e=>`<div class="cell"><span class="t">${esc(e.n)} <span class="d">· runda ${e.r}</span></span><span class="d">${esc(e.x)}</span><b class="num ${cl(e.d)}">${sg(e.d)}</b></div>`).join('')
+  $('logl').innerHTML=h.length?h.map(e=>`<div class="cell"><span class="t">${esc(e.n)} <span class="d">· runda ${e.r}</span></span><span class="d">${esc(e.x)}</span><b class="num ${cl(e.d)}">${sg(e.d)}</b></div>`).join('')
     :'<p class="empty">Tu pojawią się zapisane ruchy.</p>';
 }
 
@@ -317,7 +347,7 @@ function head(title,right,rightDis){
 function renderSheet(){
   const sh=$('sheet'),b=$('box');
   if(!st.sheet){sh.classList.remove('open');return}
-  sh.classList.add('open');b.classList.toggle('wide',st.sheet==='stats');
+  sh.classList.add('open');
   if(st.sheet==='setup'){
     const u=st.setup;
     b.innerHTML=head('Nowa gra',['go','Zacznij'])+`<div class="bb">
@@ -340,20 +370,6 @@ function renderSheet(){
     ${P.map((p,i)=>`<button class="cell${e.mode===i?' on':''}" data-a="em" data-v="${i}"><span class="t">${esc(p.name)}</span><span class="chk">✓</span></button>`).join('')}
     <button class="cell${e.mode==='block'?' on':''}" data-a="em" data-v="block"><span class="t">Blokada – nikt nie może zagrać</span><span class="chk">✓</span></button></div>
     <p class="sf">Zwycięzca rundy dostaje +25 i sumę kamieni rywali. Przy blokadzie każdy odejmuje swoje.</p></div>${inp}</div>`;
-  }else if(st.sheet==='stats'){
-    const S=stats(),r=S.slice().sort((x,y)=>y.score-x.score),top=Math.max(1,r[0].score);
-    const recs=[['Najlepszy ruch',S,x=>x.best??-1e9,x=>x.best==null?'—':sg(x.best)],['Najwięcej premii',S,x=>x.bonN,x=>x.bonN],['Najwyższa średnia',S,x=>x.avg??-1e9,x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najwięcej dobranych',S,x=>x.draws,x=>x.draws]]
-      .map(([l,a,f,fmt])=>{const m=Math.max(...a.map(f)),ws=a.filter(x=>f(x)===m);return `<div class="rec"><small>${l}</small><b>${ws.length>2?'Remis':ws.map(w=>esc(w.name)).join(' i ')}</b><span class="num">${fmt(ws[0])}</span></div>`}).join('');
-    const rows=[['Punkty',x=>x.score],['Ruchy',x=>x.moves],['Średnio na ruch',x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najlepszy ruch',x=>x.best==null?'—':sg(x.best)],
-      ['Suma z kamieni',x=>x.tile],['Mosty',x=>x.bon[40]],['Sześciokąty',x=>x.bon[50]],['Podwójne / potrójne',x=>x.bon[60]+' / '+x.bon[70]],['Punkty z premii',x=>x.bonP?'+'+x.bonP:0],
-      ['Dobrane kamienie',x=>x.draws?`${x.draws} (−${5*x.draws})`:0],['Brak ruchu',x=>x.nomove],['Wygrane rundy',x=>x.wins]];
-    b.innerHTML=head('Ranking i statystyki').replace('>Anuluj<','>Zamknij<')+`<div class="bb">
-    <div class="sec"><h3 class="sh">Ranking · runda ${st.round}${st.target?` · gra do ${st.target}`:''}</h3><div class="group">
-    ${r.map((x,i)=>`<div class="cell rkrow${i===0?' first':''}"><span class="rkn num">${i+1}</span><span class="t">${esc(x.name)}</span><span class="rkb"><i style="width:${Math.max(2,x.score/top*100)}%"></i></span><span class="score num">${x.score}</span></div>`).join('')}</div></div>
-    <div class="sec"><h3 class="sh">Rekordy</h3><div class="recs">${recs}</div></div>
-    <div class="sec"><h3 class="sh">Statystyki graczy</h3><div class="group scroll"><table class="stt"><thead><tr><th></th>${r.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${r.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="sf">Statystyki liczone z historii tej gry. Cofnięte ruchy się nie liczą.</p></div></div>`;
   }else if(st.sheet==='over'){
     const r=st.players.slice().sort((a,c)=>c.score-a.score);
     b.innerHTML=head('Koniec gry',['newgame','Nowa gra'])+`<div class="bb">
@@ -361,6 +377,22 @@ function renderSheet(){
     <div class="sec"><h3 class="sh">Wyniki po ${st.round-1}. rundzie</h3><div class="group rank">${r.map(p=>`<div class="cell"><span class="t">${esc(p.name)}</span><span class="score num">${p.score}</span></div>`).join('')}</div>
     <p class="sf">„Anuluj” wraca do gry, jeśli chcecie grać dalej.</p></div></div>`;
   }
+}
+function statsHTML(){
+  if(!st.players.length)return '<p class="sf">Ustaw graczy, żeby zobaczyć ranking.</p>';
+    const S=stats(),r=S.slice().sort((x,y)=>y.score-x.score),top=Math.max(1,r[0].score);
+    const recs=[['Najlepszy ruch',S,x=>x.best??-1e9,x=>x.best==null?'—':sg(x.best)],['Najwięcej premii',S,x=>x.bonN,x=>x.bonN],['Najwyższa średnia',S,x=>x.avg??-1e9,x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najwięcej dobranych',S,x=>x.draws,x=>x.draws]]
+      .map(([l,a,f,fmt])=>{const m=Math.max(...a.map(f)),ws=a.filter(x=>f(x)===m);return `<div class="rec"><small>${l}</small><b>${ws.length>2?'Remis':ws.map(w=>esc(w.name)).join(' i ')}</b><span class="num">${fmt(ws[0])}</span></div>`}).join('');
+    const rows=[['Punkty',x=>x.score],['Ruchy',x=>x.moves],['Średnio na ruch',x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najlepszy ruch',x=>x.best==null?'—':sg(x.best)],
+      ['Suma z kamieni',x=>x.tile],['Mosty',x=>x.bon[40]],['Sześciokąty',x=>x.bon[50]],['Podwójne / potrójne',x=>x.bon[60]+' / '+x.bon[70]],['Punkty z premii',x=>x.bonP?'+'+x.bonP:0],
+      ['Dobrane kamienie',x=>x.draws?`${x.draws} (−${5*x.draws})`:0],['Brak ruchu',x=>x.nomove],['Wygrane rundy',x=>x.wins]];
+    return `
+    <div class="sec"><h3 class="sh">Ranking · runda ${st.round}${st.target?` · gra do ${st.target}`:''}</h3><div class="group">
+    ${r.map((x,i)=>`<div class="cell rkrow${i===0?' first':''}"><span class="rkn num">${i+1}</span><span class="t">${esc(x.name)}</span><span class="rkb"><i style="width:${Math.max(2,x.score/top*100)}%"></i></span><span class="score num">${x.score}</span></div>`).join('')}</div></div>
+    <div class="sec"><h3 class="sh">Rekordy</h3><div class="recs">${recs}</div></div>
+    <div class="sec"><h3 class="sh">Statystyki graczy</h3><div class="group scroll"><table class="stt"><thead><tr><th></th>${r.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${r.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="sf">Statystyki liczone z historii tej gry. Cofnięte ruchy się nie liczą.</p></div>`;
 }
 function stats(){
   const S=st.players.map(p=>({name:p.name,score:p.score,moves:0,tot:0,tile:0,best:null,bon:{40:0,50:0,60:0,70:0},bonN:0,bonP:0,draws:0,nomove:0,wins:0,avg:null}));
@@ -392,6 +424,12 @@ function endPrev(){
 function render(){
   $('rnd').textContent='Runda '+st.round;
   $('bUndo').disabled=!undo.length;
+  const v=st.view||'game';
+  $('vGame').hidden=v!=='game';$('vRank').hidden=v!=='rank';$('vHist').hidden=v!=='hist';$('vSet').hidden=v!=='set';
+  document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $('ttl').textContent={game:'Triominos',rank:'Ranking',hist:'Historia',set:'Ustawienia'}[v];
+  $('bUndo2').disabled=!undo.length;
+  if(v==='rank')$('vRank').innerHTML=statsHTML();
   renderBoard();renderTurn();renderLog();renderSheet();save();
 }
 
@@ -419,7 +457,7 @@ function act(a,v,el){
       st.setup=st.setup||fresh().setup;
       if(st.players.length){st.setup.n=st.players.length;st.players.forEach((p,i)=>st.setup.names[i]=p.name);st.setup.target=st.target}
       st.sheet='setup';break;
-    case 'stats':if(!st.players.length)return;st.sheet='stats';break;
+    case 'tab':st.view=v;window.scrollTo(0,0);break;
     case 'close':st.sheet=null;st.end=null;break;
     case 'sn':st.setup.n=+v;if(st.setup.start>=+v)st.setup.start=0;break;
     case 'stg':st.setup.target=+v;break;
@@ -428,7 +466,7 @@ function act(a,v,el){
       const u=st.setup;
       if(st.players.length)snap();
       st.players=Array.from({length:u.n},(_,i)=>({name:(u.names[i]||'').trim()||'Gracz '+(i+1),score:0}));
-      st.target=u.target;st.cur=u.start;st.round=1;st.hist=[];st.t=nt();st.sheet=null;break}
+      st.target=u.target;st.cur=u.start;st.round=1;st.hist=[];st.t=nt();st.sheet=null;st.view='game';break}
     case 'em':st.end.mode=v==='block'?'block':+v;break;
     case 'esave':{
       const e=st.end,P=st.players;if(e.mode==null)return;
