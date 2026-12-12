@@ -80,8 +80,12 @@ main>.sec{align-self:start}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .tile{position:relative;display:grid;gap:6px;align-content:start;text-align:left;padding:14px 16px 16px;min-height:132px;border-radius:18px;background:var(--card);border:3px solid transparent;box-shadow:0 1px 3px #0000000f;transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .25s,box-shadow .25s}
 .tile:active{transform:scale(.97)}
-.tile.cur{border-color:var(--blue);transform:scale(1.02);animation:glow 2.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 22%,transparent)}}
+.tile.cur{border-color:var(--blue);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 45%,transparent)}50%{transform:scale(1.045);box-shadow:0 0 0 12px color-mix(in srgb,var(--blue) 0%,transparent),0 8px 24px color-mix(in srgb,var(--blue) 30%,transparent)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--blue) 40%,transparent)}50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--blue) 25%,transparent)}}
+.tile.cur .tag.now{animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.tile.cur{animation:glow 1.6s ease-in-out infinite!important}}
 .tile .top{display:flex;align-items:center;gap:8px}
 .tile .rk{font-size:15px;font-weight:700;color:var(--ink2);min-width:22px}
 .tile .nm{flex:1;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
