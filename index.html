@@ -45,7 +45,7 @@ h1,h2,h3,p{margin:0}
 </style>
 <header class="navbar">
   <div class="navrow">
-    <div><button class="tb" data-a="newgame">Nowa gra</button></div>
+    <div style="display:flex"><button class="tb" data-a="newgame">Nowa gra</button><button class="tb" data-a="stats">Ranking</button></div>
     <div class="mid" id="rnd">Runda 1</div>
     <div class="r"><button class="tb" id="bUndo" data-a="undo">Cofnij</button><button class="tb" data-a="end" style="font-weight:600">Koniec rundy</button></div>
   </div>
@@ -202,6 +202,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .bh .tb{background:var(--glass2);border-radius:99px;margin:0 4px;min-height:40px;padding:0 16px;box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge)}
 .sw{box-shadow:inset 0 0 0 1px var(--gedge)}
 </style>
+<style>
+.box.wide{width:min(860px,100%)}
+.rkrow .rkn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--fill);flex:none}
+.rkrow.first .rkn{background:linear-gradient(180deg,color-mix(in srgb,var(--orange) 70%,#fff),var(--orange));color:#fff}
+.rkrow .t{flex:0 1 160px}
+.rkb{flex:1;height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.rkb i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.rkrow.first .rkb i{background:var(--orange)}
+.recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.rec{display:grid;gap:2px;padding:14px 16px;border-radius:18px;background:var(--glass2);box-shadow:inset 0 1px 0 var(--ghi),inset 0 0 0 1px var(--gedge),0 6px 20px var(--gsh)}
+.rec small{font-size:13px;color:var(--ink2)}.rec b{font-size:18px;line-height:1.2;overflow-wrap:anywhere}.rec span{font-size:24px;font-weight:700;color:var(--blue)}
+.scroll{overflow-x:auto}
+.stt{width:100%;border-collapse:collapse;font-size:16px}
+.stt th,.stt td{padding:11px 14px;text-align:right;white-space:nowrap;border-bottom:.5px solid var(--sep)}
+.stt th{font-size:14px;font-weight:600;color:var(--ink2)}
+.stt td:first-child,.stt th:first-child{text-align:left;color:var(--ink2);font-weight:400}
+.stt tr:last-child td{border-bottom:0}
+.stt tbody tr:first-child td{font-weight:700;font-size:18px;color:var(--ink)}
+</style>
 <div id="sheet" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
 
 <script>
@@ -299,7 +317,7 @@ function head(title,right,rightDis){
 function renderSheet(){
   const sh=$('sheet'),b=$('box');
   if(!st.sheet){sh.classList.remove('open');return}
-  sh.classList.add('open');
+  sh.classList.add('open');b.classList.toggle('wide',st.sheet==='stats');
   if(st.sheet==='setup'){
     const u=st.setup;
     b.innerHTML=head('Nowa gra',['go','Zacznij'])+`<div class="bb">
@@ -322,6 +340,20 @@ function renderSheet(){
     ${P.map((p,i)=>`<button class="cell${e.mode===i?' on':''}" data-a="em" data-v="${i}"><span class="t">${esc(p.name)}</span><span class="chk">✓</span></button>`).join('')}
     <button class="cell${e.mode==='block'?' on':''}" data-a="em" data-v="block"><span class="t">Blokada – nikt nie może zagrać</span><span class="chk">✓</span></button></div>
     <p class="sf">Zwycięzca rundy dostaje +25 i sumę kamieni rywali. Przy blokadzie każdy odejmuje swoje.</p></div>${inp}</div>`;
+  }else if(st.sheet==='stats'){
+    const S=stats(),r=S.slice().sort((x,y)=>y.score-x.score),top=Math.max(1,r[0].score);
+    const recs=[['Najlepszy ruch',S,x=>x.best??-1e9,x=>x.best==null?'—':sg(x.best)],['Najwięcej premii',S,x=>x.bonN,x=>x.bonN],['Najwyższa średnia',S,x=>x.avg??-1e9,x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najwięcej dobranych',S,x=>x.draws,x=>x.draws]]
+      .map(([l,a,f,fmt])=>{const m=Math.max(...a.map(f)),ws=a.filter(x=>f(x)===m);return `<div class="rec"><small>${l}</small><b>${ws.length>2?'Remis':ws.map(w=>esc(w.name)).join(' i ')}</b><span class="num">${fmt(ws[0])}</span></div>`}).join('');
+    const rows=[['Punkty',x=>x.score],['Ruchy',x=>x.moves],['Średnio na ruch',x=>x.avg==null?'—':(x.avg<0?'−':'')+Math.abs(x.avg).toFixed(1)],['Najlepszy ruch',x=>x.best==null?'—':sg(x.best)],
+      ['Suma z kamieni',x=>x.tile],['Mosty',x=>x.bon[40]],['Sześciokąty',x=>x.bon[50]],['Podwójne / potrójne',x=>x.bon[60]+' / '+x.bon[70]],['Punkty z premii',x=>x.bonP?'+'+x.bonP:0],
+      ['Dobrane kamienie',x=>x.draws?`${x.draws} (−${5*x.draws})`:0],['Brak ruchu',x=>x.nomove],['Wygrane rundy',x=>x.wins]];
+    b.innerHTML=head('Ranking i statystyki').replace('>Anuluj<','>Zamknij<')+`<div class="bb">
+    <div class="sec"><h3 class="sh">Ranking · runda ${st.round}${st.target?` · gra do ${st.target}`:''}</h3><div class="group">
+    ${r.map((x,i)=>`<div class="cell rkrow${i===0?' first':''}"><span class="rkn num">${i+1}</span><span class="t">${esc(x.name)}</span><span class="rkb"><i style="width:${Math.max(2,x.score/top*100)}%"></i></span><span class="score num">${x.score}</span></div>`).join('')}</div></div>
+    <div class="sec"><h3 class="sh">Rekordy</h3><div class="recs">${recs}</div></div>
+    <div class="sec"><h3 class="sh">Statystyki graczy</h3><div class="group scroll"><table class="stt"><thead><tr><th></th>${r.map(x=>`<th>${esc(x.name)}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${r.map(x=>`<td class="num">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="sf">Statystyki liczone z historii tej gry. Cofnięte ruchy się nie liczą.</p></div></div>`;
   }else if(st.sheet==='over'){
     const r=st.players.slice().sort((a,c)=>c.score-a.score);
     b.innerHTML=head('Koniec gry',['newgame','Nowa gra'])+`<div class="bb">
@@ -329,6 +361,25 @@ function renderSheet(){
     <div class="sec"><h3 class="sh">Wyniki po ${st.round-1}. rundzie</h3><div class="group rank">${r.map(p=>`<div class="cell"><span class="t">${esc(p.name)}</span><span class="score num">${p.score}</span></div>`).join('')}</div>
     <p class="sf">„Anuluj” wraca do gry, jeśli chcecie grać dalej.</p></div></div>`;
   }
+}
+function stats(){
+  const S=st.players.map(p=>({name:p.name,score:p.score,moves:0,tot:0,tile:0,best:null,bon:{40:0,50:0,60:0,70:0},bonN:0,bonP:0,draws:0,nomove:0,wins:0,avg:null}));
+  const BN={'Most':40,'Sześciokąt':50,'Podwójny':60,'Podwójny sześciokąt':60,'Potrójny':70,'Potrójny sześciokąt':70};
+  for(const e of st.hist){
+    const x=S.find(q=>q.name===e.n);if(!x)continue;
+    const k=e.k||(/^Koniec rundy/.test(e.x)?'w':/^Blokada/.test(e.x)?'b':'m');
+    if(k==='w'){x.wins++;continue}if(k==='b')continue;
+    let sum=e.s,bon=e.b,dr=e.w;
+    if(sum===undefined){const m=/Kamień \+?(\d+)/.exec(e.x);sum=m?+m[1]:null;
+      const bm=/(Potrójny sześciokąt|Podwójny sześciokąt|Sześciokąt|Most|Podwójny|Potrójny) \+/.exec(e.x);bon=bm?BN[bm[1]]:0;
+      const dm=/Dobrane kamienie \((\d)\)/.exec(e.x);dr=dm?+dm[1]:0}
+    x.moves++;x.tot+=e.d;if(x.best==null||e.d>x.best)x.best=e.d;
+    if(sum!=null)x.tile+=sum;else x.nomove+=/Brak ruchu/.test(e.x)||sum===null?1:0;
+    if(bon){x.bon[bon]++;x.bonN++;x.bonP+=bon}
+    x.draws+=dr||0;
+  }
+  S.forEach(x=>{if(x.moves)x.avg=x.tot/x.moves});
+  return S;
 }
 function remv(i){return Math.max(0,parseInt(st.end.rem[i],10)||0)}
 function endPrev(){
@@ -349,7 +400,7 @@ function next(){
   snap();
   const t=st.t,p=st.players[st.cur],{L,tot}=calc(t);
   p.score+=tot;
-  st.hist.unshift({r:st.round,n:p.name,d:tot,x:L.map(([a,v])=>`${a} ${sg(v)}`).join(' · ')});
+  st.hist.unshift({r:st.round,n:p.name,d:tot,x:L.map(([a,v])=>`${a} ${sg(v)}`).join(' · '),k:'m',s:typeof t.sum==='number'?t.sum:null,b:typeof t.sum==='number'?t.bonus:0,w:t.draws});
   st.cur=(st.cur+1)%st.players.length;st.t=nt();render();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -368,6 +419,7 @@ function act(a,v,el){
       st.setup=st.setup||fresh().setup;
       if(st.players.length){st.setup.n=st.players.length;st.players.forEach((p,i)=>st.setup.names[i]=p.name);st.setup.target=st.target}
       st.sheet='setup';break;
+    case 'stats':if(!st.players.length)return;st.sheet='stats';break;
     case 'close':st.sheet=null;st.end=null;break;
     case 'sn':st.setup.n=+v;if(st.setup.start>=+v)st.setup.start=0;break;
     case 'stg':st.setup.target=+v;break;
@@ -381,9 +433,9 @@ function act(a,v,el){
     case 'esave':{
       const e=st.end,P=st.players;if(e.mode==null)return;
       snap();
-      if(e.mode==='block')P.forEach((p,i)=>{const d=-remv(i);p.score+=d;st.hist.unshift({r:st.round,n:p.name,d,x:'Blokada, pozostałe kamienie'})});
+      if(e.mode==='block')P.forEach((p,i)=>{const d=-remv(i);p.score+=d;st.hist.unshift({r:st.round,n:p.name,d,x:'Blokada, pozostałe kamienie',k:'b'})});
       else{const s=P.reduce((a,_,i)=>i===e.mode?a:a+remv(i),0),d=25+s;P[e.mode].score+=d;
-        st.hist.unshift({r:st.round,n:P[e.mode].name,d,x:`Koniec rundy: +25 i kamienie rywali ${s}`})}
+        st.hist.unshift({r:st.round,n:P[e.mode].name,d,x:`Koniec rundy: +25 i kamienie rywali ${s}`,k:'w'})}
       st.round++;st.t=nt();st.end=null;
       st.sheet=st.target&&P.some(p=>p.score>=st.target)?'over':null;
       if(e.mode!=='block')st.cur=e.mode;break}
