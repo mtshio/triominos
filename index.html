@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Triominos">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Triominos – licznik punktów</title>
+<meta name="description" content="Licznik punktów do gry Triominos dla 2–4 graczy, w stylu aplikacji systemowych iPadOS. Ruch wpisuje się na jednym ekranie: suma z siatki 0–15, premia za most lub sześciokąt w przełączniku segmentowym i liczba dobranych kamieni, potem zapis. Ma listę graczy, historię, cofanie, koniec rundy i blokadę, jasny i ciemny tryb.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--fill:light-dark(#7676801f,#7676803d);--fill2:light-dark(#74748014,#7676802e);
+--ink:light-dark(#000,#fff);--ink2:light-dark(#3c3c4399,#ebebf599);--sep:light-dark(#3c3c434a,#54545899);
+--blue:light-dark(#007aff,#0a84ff);--red:light-dark(#ff3b30,#ff453a);--green:light-dark(#34c759,#30d158);--orange:light-dark(#ff9500,#ff9f0a);
+--seg:light-dark(#fff,#636366);--bar:light-dark(#f9f9f9cc,#1d1d1fcc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 12px;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
+.tb{color:var(--blue)}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.neg{color:var(--red)}.pos{color:var(--green)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.navbar{position:sticky;top:0;z-index:3;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
+.navrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:50px}
+.navrow .r{display:flex;justify-content:flex-end;gap:2px}
+.navrow .mid{font-weight:600;font-size:17px}
+.large{padding:6px max(20px,env(safe-area-inset-left)) 10px;max-width:1240px;margin:0 auto}
+.large h1{font-size:34px;font-weight:700;letter-spacing:.01em}
+</style>
+<header class="navbar">
+  <div class="navrow">
+    <div><button class="tb" data-a="newgame">Nowa gra</button></div>
+    <div class="mid" id="rnd">Runda 1</div>
+    <div class="r"><button class="tb" id="bUndo" data-a="undo">Cofnij</button><button class="tb" data-a="end" style="font-weight:600">Koniec rundy</button></div>
+  </div>
+</header>
+<div class="large"><h1>Triominos</h1></div>
+
+<style>
+main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"players" "turn" "log"}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"players turn" "log turn";align-items:start}}
+.sec{display:grid;gap:7px}
+.sh{font-size:13px;color:var(--ink2);padding:0 16px}
+.sf{font-size:13px;color:var(--ink2);padding:0 16px}
+.group{background:var(--card);border-radius:12px;overflow:hidden}
+.cell{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;text-align:left;border-radius:0;position:relative}
+.cell+.cell::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.cell:active{background:var(--fill2)}
+.cell .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell .d{color:var(--ink2);font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:transparent}
+.cell.on .dot{background:var(--blue)}
+.cell.on .t{font-weight:600}
+.pill{font-size:13px;font-weight:600;color:#fff;background:var(--blue);border-radius:99px;padding:2px 8px}
+.score{font-size:28px;font-weight:700}
+.prog{position:absolute;left:38px;right:16px;bottom:6px;height:3px;border-radius:2px;background:var(--fill)}
+.prog i{display:block;height:100%;border-radius:2px;background:var(--blue)}
+</style>
+<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="group" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p></section>
+
+<style>
+#turn{grid-area:turn;display:grid;gap:22px;touch-action:pan-y}
+#turn h2.big{font-size:28px;font-weight:700;padding:0 4px}
+#turn h2.big span{color:var(--blue)}
+.sums{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding:12px}
+@media(max-width:560px){.sums{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sums button{min-height:58px;padding:0;font-size:24px;font-weight:600;background:var(--fill2);border-radius:10px;transition:background .15s}
+.sums button.on{background:var(--blue);color:#fff}
+.sums .none{grid-column:1/-1;font-size:17px;font-weight:500;min-height:48px;color:var(--red)}
+.sums .none.on{background:var(--red);color:#fff}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:var(--fill);padding:2px;border-radius:10px}
+.seg button{min-height:50px;padding:2px 4px;border-radius:8px;display:grid;place-content:center;line-height:1.15;font-size:15px;font-weight:500;transition:background .15s}
+.seg button small{font-size:12px;color:var(--ink2);font-weight:400}
+.seg button.on{background:var(--seg);box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a;font-weight:600}
+.segwrap{padding:0}
+.sum-rows .cell{min-height:44px}
+.cell .v{font-weight:600}
+.totrow{display:flex;align-items:baseline;justify-content:space-between;padding:14px 16px;border-top:.5px solid var(--sep)}
+.totrow span{font-size:17px;font-weight:600}
+.totrow b{font-size:40px;font-weight:700}
+.save{width:100%;min-height:54px;background:var(--blue);color:#fff;font-size:17px;font-weight:600;border-radius:12px}
+.empty{padding:14px 16px;color:var(--ink2)}
+</style>
+<section id="turn" aria-live="polite"></section>
+
+<style>
+#logl .cell{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;min-height:56px}
+#logl .cell .d{grid-column:1;font-size:13px;white-space:normal}
+#logl .cell b{grid-row:1/3;grid-column:2;align-self:center;font-size:20px;font-weight:600}
+#logwrap{max-height:460px;overflow:auto}
+</style>
+<section class="sec" style="grid-area:log"><h2 class="sh">Historia</h2><div class="group" id="logwrap"><div id="logl"></div></div></section>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:5;background:#0006;display:none;place-items:center;padding:16px}
+#sheet.open{display:grid}
+@media(max-width:600px){#sheet{place-items:end stretch;padding:40px 0 0}}
+.box{background:var(--bg);border-radius:14px;width:min(560px,100%);max-height:calc(100dvh - 32px);overflow:auto;animation:up .25s ease-out;-webkit-user-select:text;user-select:text;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.bh{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:56px;padding:0 6px;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:.5px solid var(--sep)}
+.bh h2{font-size:17px;font-weight:600}
+.bh .r{display:flex;justify-content:flex-end}
+.bb{display:grid;gap:24px;padding:20px 20px 0}
+.cell input{font:inherit;font-size:17px;color:var(--ink);background:none;border:0;padding:0;min-height:36px;width:100%;outline-offset:4px}
+.cell input.n{width:90px;text-align:right}
+.chk{color:var(--blue);font-weight:600;visibility:hidden}
+.cell.on .chk{visibility:visible}
+.rank .cell:first-child .t{font-weight:700}
+.big2{font-size:28px;font-weight:700;padding:0 4px}
+</style>
+<div id="sheet" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+
+<script>
+{
+const KEY='triominos-licznik-v1';
+const BON=[[0,'Brak','—'],[40,'Most','+40'],[50,'Sześciokąt','+50'],[60,'Podwójny','+60'],[70,'Potrójny','+70']];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nt=()=>({sum:null,draws:0,bonus:0});
+const fresh=()=>({players:[],cur:0,target:400,round:1,hist:[],t:nt(),sheet:'setup',
+  setup:{n:2,names:['','','',''],target:400,start:0},end:null});
+let st,undo=[],swT=0;
+
+function load(d){
+  try{const s=d&&d.st?d:JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.st){st=s.st;undo=s.undo||[];
+    if(!st.t||!('sum' in st.t))st.t=nt();return}}catch(e){}
+  st=fresh();undo=[];
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({st,undo}))}catch(e){}}
+function snap(){undo.push(JSON.stringify(st));if(undo.length>60)undo.shift()}
+
+function calc(t){
+  const L=[];let tot=0;
+  if(typeof t.sum==='number'){
+    L.push(['Kamień',t.sum]);tot+=t.sum;
+    if(t.bonus){L.push([BON.find(b=>b[0]===t.bonus)[1],t.bonus]);tot+=t.bonus}
+  }else if(t.sum==='x'){
+    if(t.draws>=3){L.push(['Brak ruchu po 3 dobraniach',-10]);tot-=10}else L.push(['Pas',0]);
+  }
+  if(t.draws){L.push([`Dobrane kamienie (${t.draws})`,-5*t.draws]);tot-=5*t.draws}
+  return{L,tot};
+}
+const sg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
+const cl=n=>n>0?'pos':n<0?'neg':'';
+const seg=(a,items,sel)=>`<div class="seg" role="radiogroup">${items.map(([v,l,s])=>`<button role="radio" aria-checked="${v===sel}" data-a="${a}" data-v="${v}" class="${v===sel?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
+
+function renderBoard(){
+  const T=st.target;
+  $('plh').textContent=T?`Gracze · gra do ${T} pkt`:'Gracze';
+  $('board').innerHTML=st.players.length?st.players.map((p,i)=>`<button class="cell${i===st.cur?' on':''}" data-a="cur" data-i="${i}">
+    <span class="dot"></span><span class="t">${esc(p.name)}</span>${i===st.cur?'<span class="pill">Teraz</span>':''}
+    <span class="score num">${p.score}</span>
+    ${T?`<span class="prog"><i style="width:${Math.max(0,Math.min(100,p.score/T*100))}%"></i></span>`:''}</button>`).join('')
+    :'<p class="empty">Brak graczy</p>';
+}
+
+function renderTurn(){
+  const el=$('turn');
+  if(!st.players.length){el.innerHTML='<h2 class="big">Ustaw graczy, żeby zacząć</h2>';return}
+  const t=st.t,p=st.players[st.cur],{L,tot}=calc(t),ready=t.sum!==null,nob=t.sum==='x';
+  el.innerHTML=`<h2 class="big">Ruch: <span>${esc(p.name)}</span></h2>
+  <div class="sec"><h3 class="sh">Suma na kamieniu</h3>
+    <div class="group"><div class="sums">${Array.from({length:16},(_,n)=>`<button class="num${t.sum===n?' on':''}" data-a="sum" data-v="${n}">${n}</button>`).join('')}
+    <button class="none${nob?' on':''}" data-a="sum" data-v="x">Brak ruchu</button></div></div></div>
+  <div class="sec"><h3 class="sh">Premia</h3>${seg('bonus',BON.map(([v,n,s])=>[v,n,v?s:'']),nob?0:t.bonus)}</div>
+  <div class="sec"><h3 class="sh">Dobrane kamienie</h3>${seg('draws',[0,1,2,3].map(n=>[n,String(n),n?'−'+5*n:'']),t.draws)}
+    <p class="sf">Każdy dobrany kamień to −5 pkt. Brak ruchu po 3 dobraniach to dodatkowe −10.</p></div>
+  <div class="sec"><h3 class="sh">Podsumowanie</h3><div class="group sum-rows">
+    ${ready?L.map(([a,v])=>`<div class="cell"><span class="t">${esc(a)}</span><span class="v num ${cl(v)}">${sg(v)}</span></div>`).join(''):'<p class="empty">Wybierz sumę albo „Brak ruchu”.</p>'}
+    <div class="totrow"><span>Razem · ${esc(p.name)} ${p.score} → ${ready?p.score+tot:'…'}</span><b class="num ${ready?cl(tot):''}">${ready?sg(tot):'—'}</b></div></div></div>
+  <div class="sec"><button class="save" data-a="save"${ready?'':' disabled'}>Zapisz ruch</button>
+    <p class="sf" style="text-align:center">Możesz też przesunąć palcem w lewo.</p></div>`;
+}
+
+function renderLog(){
+  const h=st.hist;
+  $('logl').innerHTML=h.length?h.slice(0,80).map(e=>`<div class="cell"><span class="t">${esc(e.n)} <span class="d">· runda ${e.r}</span></span><span class="d">${esc(e.x)}</span><b class="num ${cl(e.d)}">${sg(e.d)}</b></div>`).join('')
+    :'<p class="empty">Tu pojawią się zapisane ruchy.</p>';
+}
+
+function head(title,right,rightDis){
+  return `<div class="bh"><div>${st.players.length?'<button class="tb" data-a="close">Anuluj</button>':''}</div><h2>${title}</h2>
+  <div class="r">${right?`<button class="tb" style="font-weight:600" data-a="${right[0]}"${rightDis?' disabled':''}>${right[1]}</button>`:''}</div></div>`;
+}
+function renderSheet(){
+  const sh=$('sheet'),b=$('box');
+  if(!st.sheet){sh.classList.remove('open');return}
+  sh.classList.add('open');
+  if(st.sheet==='setup'){
+    const u=st.setup;
+    b.innerHTML=head('Nowa gra',['go','Zacznij'])+`<div class="bb">
+    <div class="sec"><h3 class="sh">Liczba graczy</h3>${seg('sn',[[2,'2','po 9 kamieni'],[3,'3','po 7'],[4,'4','po 7']],u.n)}</div>
+    <div class="sec"><h3 class="sh">Imiona</h3><div class="group">${Array.from({length:u.n},(_,i)=>`<label class="cell"><input id="nm${i}" data-in="nm" data-i="${i}" placeholder="Gracz ${i+1}" value="${esc(u.names[i]||'')}" autocomplete="off"></label>`).join('')}</div></div>
+    <div class="sec"><h3 class="sh">Gramy do</h3>${seg('stg',[[0,'∞'],[200,'200'],[300,'300'],[400,'400'],[500,'500']],u.target)}</div>
+    <div class="sec"><h3 class="sh">Zaczyna</h3><div class="group">${Array.from({length:u.n},(_,i)=>`<button class="cell${u.start===i?' on':''}" data-a="sst" data-v="${i}"><span class="t" id="sn${i}">${esc(u.names[i]||'Gracz '+(i+1))}</span><span class="chk">✓</span></button>`).join('')}</div>
+    <p class="sf">Zaczyna gracz, który wylosuje kamień z najwyższą sumą.</p></div></div>`;
+  }else if(st.sheet==='end'){
+    const e=st.end,P=st.players;
+    let inp='';
+    if(e.mode!=null){
+      const who=e.mode==='block'?P.map((_,i)=>i):P.map((_,i)=>i).filter(i=>i!==e.mode);
+      inp=`<div class="sec"><h3 class="sh">Suma liczb na pozostałych kamieniach</h3><div class="group">${who.map(i=>`<label class="cell"><span class="t">${esc(P[i].name)}</span><input class="n num" id="rm${i}" type="number" inputmode="numeric" min="0" data-in="rm" data-i="${i}" value="${esc(e.rem[i]??'')}" placeholder="0"></label>`).join('')}</div>
+      <p class="sf" id="eprev">${endPrev()}</p></div>`;
+    }
+    b.innerHTML=head('Koniec rundy '+st.round,['esave','Zapisz'],e.mode==null)+`<div class="bb">
+    <div class="sec"><h3 class="sh">Kto wyłożył ostatni kamień?</h3><div class="group">
+    ${P.map((p,i)=>`<button class="cell${e.mode===i?' on':''}" data-a="em" data-v="${i}"><span class="t">${esc(p.name)}</span><span class="chk">✓</span></button>`).join('')}
+    <button class="cell${e.mode==='block'?' on':''}" data-a="em" data-v="block"><span class="t">Blokada – nikt nie może zagrać</span><span class="chk">✓</span></button></div>
+    <p class="sf">Zwycięzca rundy dostaje +25 i sumę kamieni rywali. Przy blokadzie każdy odejmuje swoje.</p></div>${inp}</div>`;
+  }else if(st.sheet==='over'){
+    const r=st.players.slice().sort((a,c)=>c.score-a.score);
+    b.innerHTML=head('Koniec gry',['newgame','Nowa gra'])+`<div class="bb">
+    <h2 class="big2">Wygrywa ${esc(r[0].name)}</h2>
+    <div class="sec"><h3 class="sh">Wyniki po ${st.round-1}. rundzie</h3><div class="group rank">${r.map(p=>`<div class="cell"><span class="t">${esc(p.name)}</span><span class="score num">${p.score}</span></div>`).join('')}</div>
+    <p class="sf">„Anuluj” wraca do gry, jeśli chcecie grać dalej.</p></div></div>`;
+  }
+}
+function remv(i){return Math.max(0,parseInt(st.end.rem[i],10)||0)}
+function endPrev(){
+  const e=st.end,P=st.players;
+  if(e.mode==='block')return P.map((p,i)=>`${esc(p.name)} −${remv(i)}`).join(' · ');
+  const s=P.reduce((a,_,i)=>i===e.mode?a:a+remv(i),0);
+  return `${esc(P[e.mode].name)} dostaje +${25+s} (25 + ${s}).`;
+}
+
+function render(){
+  $('rnd').textContent='Runda '+st.round;
+  $('bUndo').disabled=!undo.length;
+  renderBoard();renderTurn();renderLog();renderSheet();save();
+}
+
+function next(){
+  if(!st.players.length||st.sheet||st.t.sum===null)return;
+  snap();
+  const t=st.t,p=st.players[st.cur],{L,tot}=calc(t);
+  p.score+=tot;
+  st.hist.unshift({r:st.round,n:p.name,d:tot,x:L.map(([a,v])=>`${a} ${sg(v)}`).join(' · ')});
+  st.cur=(st.cur+1)%st.players.length;st.t=nt();render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function act(a,v,el){
+  const t=st.t;
+  switch(a){
+    case 'cur':st.cur=+el.dataset.i;st.t=nt();break;
+    case 'draws':t.draws=+v;break;
+    case 'sum':t.sum=v==='x'?'x':+v;if(v==='x')t.bonus=0;break;
+    case 'bonus':if(t.sum==='x')return;t.bonus=+v;break;
+    case 'save':return next();
+    case 'undo':if(!undo.length)return;st=JSON.parse(undo.pop());st.sheet=null;break;
+    case 'end':if(!st.players.length)return;st.end={mode:null,rem:{}};st.sheet='end';break;
+    case 'newgame':
+      st.setup=st.setup||fresh().setup;
+      if(st.players.length){st.setup.n=st.players.length;st.players.forEach((p,i)=>st.setup.names[i]=p.name);st.setup.target=st.target}
+      st.sheet='setup';break;
+    case 'close':st.sheet=null;st.end=null;break;
+    case 'sn':st.setup.n=+v;if(st.setup.start>=+v)st.setup.start=0;break;
+    case 'stg':st.setup.target=+v;break;
+    case 'sst':st.setup.start=+v;break;
+    case 'go':{
+      const u=st.setup;
+      if(st.players.length)snap();
+      st.players=Array.from({length:u.n},(_,i)=>({name:(u.names[i]||'').trim()||'Gracz '+(i+1),score:0}));
+      st.target=u.target;st.cur=u.start;st.round=1;st.hist=[];st.t=nt();st.sheet=null;break}
+    case 'em':st.end.mode=v==='block'?'block':+v;break;
+    case 'esave':{
+      const e=st.end,P=st.players;if(e.mode==null)return;
+      snap();
+      if(e.mode==='block')P.forEach((p,i)=>{const d=-remv(i);p.score+=d;st.hist.unshift({r:st.round,n:p.name,d,x:'Blokada, pozostałe kamienie'})});
+      else{const s=P.reduce((a,_,i)=>i===e.mode?a:a+remv(i),0),d=25+s;P[e.mode].score+=d;
+        st.hist.unshift({r:st.round,n:P[e.mode].name,d,x:`Koniec rundy: +25 i kamienie rywali ${s}`})}
+      st.round++;st.t=nt();st.end=null;
+      st.sheet=st.target&&P.some(p=>p.score>=st.target)?'over':null;
+      if(e.mode!=='block')st.cur=e.mode;break}
+    default:return;
+  }
+  render();
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-a]');if(!el||el.disabled)return;
+  if(Date.now()-swT<350)return;
+  act(el.dataset.a,el.dataset.v,el);
+});
+document.addEventListener('input',e=>{
+  const el=e.target,k=el.dataset.in;if(!k)return;
+  const i=+el.dataset.i;
+  if(k==='nm'){st.setup.names[i]=el.value;const s=$('sn'+i);if(s)s.textContent=el.value||'Gracz '+(i+1)}
+  if(k==='rm'){st.end.rem[i]=el.value;const pv=$('eprev');if(pv)pv.innerHTML=endPrev()}
+  save();
+});
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&st.players.length){st.sheet=null;st.end=null;render()}});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='Enter'&&!st.sheet&&!e.target.closest('button'))next();
+});
+
+const turn=$('turn');let g=null;
+turn.addEventListener('pointerdown',e=>{g={x:e.clientX,y:e.clientY,id:e.pointerId}});
+turn.addEventListener('pointerup',e=>{
+  if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;g=null;
+  if(dx<-70&&Math.abs(dx)>1.5*Math.abs(dy)){swT=Date.now();next()}
+});
+turn.addEventListener('pointercancel',()=>g=null);
+
+function start(d){load(d);render()}
+start(null);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
