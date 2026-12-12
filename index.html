@@ -73,6 +73,10 @@ main>.sec{align-self:start}
 .score{font-size:28px;font-weight:700}
 .prog{position:absolute;left:38px;right:16px;bottom:6px;height:3px;border-radius:2px;background:var(--fill)}
 .prog i{display:block;height:100%;border-radius:2px;background:var(--blue)}
+.cell .t br+.d{font-size:13px}
+.cell input.sw,.sw{appearance:none;-webkit-appearance:none;flex:none;width:51px;min-height:0;padding:0;border:0;height:31px;border-radius:99px;background:var(--fill);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 1px 1px #00000029;transition:transform .2s}
+.cell input.sw:checked,.sw:checked{background:var(--green)}.sw:checked::after{transform:translateX(20px)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .tile{position:relative;display:grid;gap:6px;align-content:start;text-align:left;padding:14px 16px 16px;min-height:132px;border-radius:18px;background:var(--card);border:3px solid transparent;box-shadow:0 1px 3px #0000000f;transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .25s,box-shadow .25s}
 .tile:active{transform:scale(.97)}
@@ -97,7 +101,8 @@ main>.sec{align-self:start}
 @keyframes bump{40%{transform:scale(1.12)}}
 </style>
 <main>
-<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="tiles" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p></section>
+<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="tiles" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p>
+  <div class="group" style="margin-top:14px"><label class="cell" for="wk"><span class="t">Nie wygaszaj ekranu<br><span class="d" id="wkd"></span></span><input type="checkbox" role="switch" id="wk" class="sw"></label></div></section>
 
 <style>
 #turn{grid-area:turn;display:grid;gap:22px;touch-action:pan-y}
@@ -366,6 +371,27 @@ turn.addEventListener('pointerup',e=>{
   if(dx<-70&&Math.abs(dx)>1.5*Math.abs(dy)){swT=Date.now();next()}
 });
 turn.addEventListener('pointercancel',()=>g=null);
+
+/* blokada wygaszania ekranu */
+let wake=null,wantWake=true;
+try{wantWake=localStorage.getItem('triominos-wake')!=='0'}catch(e){}
+const hasWake='wakeLock' in navigator;
+function wupd(){
+  $('wk').checked=wantWake;$('wk').disabled=!hasWake;
+  $('wkd').textContent=!hasWake?'Ta przeglądarka tego nie obsługuje':wake?'Ekran nie zgaśnie podczas gry':wantWake?'Włączy się po dotknięciu ekranu':'Ekran gaśnie jak zwykle';
+}
+async function lock(){
+  if(!hasWake||!wantWake||wake||document.visibilityState!=='visible')return wupd();
+  try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null;wupd()})}catch(e){wake=null}
+  wupd();
+}
+$('wk').addEventListener('change',e=>{
+  wantWake=e.target.checked;try{localStorage.setItem('triominos-wake',wantWake?'1':'0')}catch(_){}
+  if(wantWake)lock();else{if(wake)wake.release();wake=null;wupd()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')lock()});
+document.addEventListener('pointerdown',()=>{if(!wake)lock()},true);
+wupd();lock();
 
 function start(d){load(d);render()}
 start(null);
