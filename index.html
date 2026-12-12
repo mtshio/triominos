@@ -53,8 +53,10 @@ h1,h2,h3,p{margin:0}
 <div class="large"><h1>Triominos</h1></div>
 
 <style>
+main>style{display:none}
 main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));max-width:1240px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"players" "turn" "log"}
-@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"players turn" "log turn";align-items:start}}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);grid-template-areas:"players turn" "log turn";grid-template-rows:auto 1fr;align-items:start}}
+main>.sec{align-self:start}
 .sec{display:grid;gap:7px}
 .sh{font-size:13px;color:var(--ink2);padding:0 16px}
 .sf{font-size:13px;color:var(--ink2);padding:0 16px}
@@ -71,8 +73,31 @@ main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) m
 .score{font-size:28px;font-weight:700}
 .prog{position:absolute;left:38px;right:16px;bottom:6px;height:3px;border-radius:2px;background:var(--fill)}
 .prog i{display:block;height:100%;border-radius:2px;background:var(--blue)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{position:relative;display:grid;gap:6px;align-content:start;text-align:left;padding:14px 16px 16px;min-height:132px;border-radius:18px;background:var(--card);border:3px solid transparent;box-shadow:0 1px 3px #0000000f;transition:transform .35s cubic-bezier(.3,1.4,.5,1),border-color .25s,box-shadow .25s}
+.tile:active{transform:scale(.97)}
+.tile.cur{border-color:var(--blue);transform:scale(1.02);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 22%,transparent)}}
+.tile .top{display:flex;align-items:center;gap:8px}
+.tile .rk{font-size:15px;font-weight:700;color:var(--ink2);min-width:22px}
+.tile .nm{flex:1;font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .sc{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.01em}
+.tile .gap{font-size:14px;color:var(--ink2);min-height:18px}
+.tile .bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden}
+.tile .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--blue);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tile.lead .bar i{background:var(--orange)}
+.tile .tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px;color:#fff;background:var(--blue);display:none}
+.tile.cur .tag.now{display:inline-block}
+.tile.lead .tag.ld{display:inline-block;background:var(--orange)}
+.tile.lead{box-shadow:0 6px 18px color-mix(in srgb,var(--orange) 30%,transparent)}
+.pop{position:absolute;right:14px;top:44px;font-size:26px;font-weight:800;opacity:0;pointer-events:none}
+.pop.go{animation:pop 1.3s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.15)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.tile.bump .sc{animation:bump .5s ease-out}
+@keyframes bump{40%{transform:scale(1.12)}}
 </style>
-<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="group" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p></section>
+<main>
+<section class="sec" style="grid-area:players"><h2 class="sh" id="plh">Gracze</h2><div class="tiles" id="board"></div><p class="sf">Stuknij gracza, żeby zmienić, czyja jest kolej.</p></section>
 
 <style>
 #turn{grid-area:turn;display:grid;gap:22px;touch-action:pan-y}
@@ -108,6 +133,7 @@ main{display:grid;gap:20px 28px;padding:0 max(20px,env(safe-area-inset-right)) m
 #logwrap{max-height:460px;overflow:auto}
 </style>
 <section class="sec" style="grid-area:log"><h2 class="sh">Historia</h2><div class="group" id="logwrap"><div id="logl"></div></div></section>
+</main>
 
 <style>
 #sheet{position:fixed;inset:0;z-index:5;background:#0006;display:none;place-items:center;padding:16px}
@@ -162,14 +188,34 @@ const sg=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0';
 const cl=n=>n>0?'pos':n<0?'neg':'';
 const seg=(a,items,sel)=>`<div class="seg" role="radiogroup">${items.map(([v,l,s])=>`<button role="radio" aria-checked="${v===sel}" data-a="${a}" data-v="${v}" class="${v===sel?'on':''}">${l}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
 
+let shown=[];
 function renderBoard(){
-  const T=st.target;
+  const T=st.target,P=st.players,el=$('board');
   $('plh').textContent=T?`Gracze · gra do ${T} pkt`:'Gracze';
-  $('board').innerHTML=st.players.length?st.players.map((p,i)=>`<button class="cell${i===st.cur?' on':''}" data-a="cur" data-i="${i}">
-    <span class="dot"></span><span class="t">${esc(p.name)}</span>${i===st.cur?'<span class="pill">Teraz</span>':''}
-    <span class="score num">${p.score}</span>
-    ${T?`<span class="prog"><i style="width:${Math.max(0,Math.min(100,p.score/T*100))}%"></i></span>`:''}</button>`).join('')
-    :'<p class="empty">Brak graczy</p>';
+  if(!P.length){el.innerHTML='<p class="empty">Brak graczy</p>';shown=[];return}
+  if(el.children.length!==P.length||!el.querySelector('.tile')){
+    el.innerHTML=P.map((_,i)=>`<button class="tile" data-a="cur" data-i="${i}"><div class="top"><span class="rk"></span><span class="nm"></span><span class="tag ld">Prowadzi</span><span class="tag now">Teraz</span></div>
+      <span class="sc num">0</span><span class="gap"></span><span class="bar"><i></i></span><span class="pop num"></span></button>`).join('');
+    shown=P.map(p=>p.score);
+  }
+  const sorted=P.map(p=>p.score).sort((a,b)=>b-a),top=sorted[0],second=sorted[1]??top;
+  P.forEach((p,i)=>{
+    const t=el.children[i],rank=1+P.filter(q=>q.score>p.score).length,lead=rank===1&&top>second;
+    t.classList.toggle('cur',i===st.cur);t.classList.toggle('lead',lead);
+    t.querySelector('.rk').textContent=rank+'.';
+    t.querySelector('.nm').textContent=p.name;
+    t.querySelector('.gap').textContent=p.score===top?(lead?`+${top-second} przewagi`:'remis na czele'):`${top-p.score} do lidera`;
+    t.querySelector('.bar i').style.width=(T?Math.max(0,Math.min(100,p.score/T*100)):(top>0?Math.max(0,p.score/top*100):0))+'%';
+    const from=shown[i]??p.score,to=p.score,sc=t.querySelector('.sc');
+    if(from!==to){
+      const pop=t.querySelector('.pop');pop.textContent=sg(to-from);pop.className='pop num '+cl(to-from);void pop.offsetWidth;pop.classList.add('go');
+      t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump');
+      const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
+      const step=now=>{const k=dur?Math.min(1,(now-t0)/dur):1,e=1-(1-k)**3;sc.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};
+      requestAnimationFrame(step);
+    }else sc.textContent=to;
+    shown[i]=to;
+  });
 }
 
 function renderTurn(){
