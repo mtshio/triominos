@@ -29,7 +29,11 @@ cache), `manifest.webmanifest`, icons. No build step. State is kept in
 Pages.
 
 The rewrite to React + Vite + TypeScript (still a PWA) has started in `app/`:
-scaffold plus the pure scoring module in `app/src/rules/`. It is not deployed;
+scaffold, the pure scoring module in `app/src/rules/`, the app state in
+`app/src/state/` (reducer, undo), persistence in `app/src/storage/` (key
+`triominos/state`, version 2; migration from `triominos-licznik-v1`; backup
+key `triominos/state-backup`) and the React `GameProvider` in `app/src/app/`.
+It is not deployed;
 the live app is still the root single file. Keep saved games working across
 the rewrite.
 

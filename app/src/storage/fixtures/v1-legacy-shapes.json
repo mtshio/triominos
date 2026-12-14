@@ -1,0 +1,65 @@
+{
+  "st": {
+    "players": [
+      {
+        "name": "Ania",
+        "score": 45
+      },
+      {
+        "name": "Bartek",
+        "score": 116
+      }
+    ],
+    "cur": 0,
+    "target": 0,
+    "round": 2,
+    "hist": [
+      {
+        "r": 2,
+        "n": "Bartek",
+        "d": 6,
+        "x": "Kamień +6"
+      },
+      {
+        "r": 1,
+        "n": "Bartek",
+        "d": 37,
+        "x": "Koniec rundy: +25 i kamienie rywali 12"
+      },
+      {
+        "r": 1,
+        "n": "Ania",
+        "d": -25,
+        "x": "Brak ruchu po 3 dobraniach −10 · Dobrane kamienie (3) −15"
+      },
+      {
+        "r": 1,
+        "n": "Bartek",
+        "d": 73,
+        "x": "Kamień +8 · Potrójny sześciokąt +70 · Dobrane kamienie (1) −5"
+      },
+      {
+        "r": 1,
+        "n": "Ania",
+        "d": 70,
+        "x": "Kamień +10 · Podwójny sześciokąt +60"
+      }
+    ],
+    "t": {
+      "draws": 0,
+      "bonus": 0
+    },
+    "sheet": null,
+    "setup": {
+      "n": 2,
+      "names": ["Ania", "Bartek", "", ""],
+      "target": 0,
+      "start": 0
+    },
+    "end": null
+  },
+  "undo": [
+    "{not json",
+    "{\"players\":[{\"name\":\"Ania\",\"score\":45},{\"name\":\"Bartek\",\"score\":110}],\"cur\":1,\"target\":0,\"round\":2,\"hist\":[{\"r\":1,\"n\":\"Bartek\",\"d\":37,\"x\":\"Koniec rundy: +25 i kamienie rywali 12\"},{\"r\":1,\"n\":\"Ania\",\"d\":-25,\"x\":\"Brak ruchu po 3 dobraniach −10 · Dobrane kamienie (3) −15\"},{\"r\":1,\"n\":\"Bartek\",\"d\":73,\"x\":\"Kamień +8 · Potrójny sześciokąt +70 · Dobrane kamienie (1) −5\"},{\"r\":1,\"n\":\"Ania\",\"d\":70,\"x\":\"Kamień +10 · Podwójny sześciokąt +60\"}],\"t\":{\"draws\":0,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Ania\",\"Bartek\",\"\",\"\"],\"target\":0,\"start\":0},\"end\":null}"
+  ]
+}

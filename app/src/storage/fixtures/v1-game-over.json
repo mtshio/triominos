@@ -1,0 +1,98 @@
+{
+  "st": {
+    "players": [
+      {
+        "name": "Kasia",
+        "score": 285
+      },
+      {
+        "name": "Leon",
+        "score": 20
+      }
+    ],
+    "cur": 0,
+    "target": 200,
+    "round": 2,
+    "hist": [
+      {
+        "r": 1,
+        "n": "Kasia",
+        "d": 30,
+        "x": "Koniec rundy: +25 i kamienie rywali 5",
+        "k": "w"
+      },
+      {
+        "r": 1,
+        "n": "Kasia",
+        "d": 85,
+        "x": "Kamień +15 · Potrójny +70",
+        "k": "m",
+        "s": 15,
+        "b": 70,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Leon",
+        "d": 10,
+        "x": "Kamień +10",
+        "k": "m",
+        "s": 10,
+        "b": 0,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Kasia",
+        "d": 85,
+        "x": "Kamień +15 · Potrójny +70",
+        "k": "m",
+        "s": 15,
+        "b": 70,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Leon",
+        "d": 10,
+        "x": "Kamień +10",
+        "k": "m",
+        "s": 10,
+        "b": 0,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Kasia",
+        "d": 85,
+        "x": "Kamień +15 · Potrójny +70",
+        "k": "m",
+        "s": 15,
+        "b": 70,
+        "w": 0
+      }
+    ],
+    "t": {
+      "sum": null,
+      "draws": 0,
+      "bonus": 0
+    },
+    "sheet": "over",
+    "setup": {
+      "n": 2,
+      "names": ["Kasia", "Leon", "", ""],
+      "target": 200,
+      "start": 0
+    },
+    "end": null,
+    "view": "game"
+  },
+  "undo": [
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":0},{\"name\":\"Leon\",\"score\":0}],\"cur\":0,\"target\":200,\"round\":1,\"hist\":[],\"t\":{\"sum\":15,\"draws\":0,\"bonus\":70},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":85},{\"name\":\"Leon\",\"score\":0}],\"cur\":1,\"target\":200,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0}],\"t\":{\"sum\":10,\"draws\":0,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":85},{\"name\":\"Leon\",\"score\":10}],\"cur\":0,\"target\":200,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0}],\"t\":{\"sum\":15,\"draws\":0,\"bonus\":70},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":170},{\"name\":\"Leon\",\"score\":10}],\"cur\":1,\"target\":200,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0},{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0}],\"t\":{\"sum\":10,\"draws\":0,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":170},{\"name\":\"Leon\",\"score\":20}],\"cur\":0,\"target\":200,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0},{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0}],\"t\":{\"sum\":15,\"draws\":0,\"bonus\":70},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Kasia\",\"score\":255},{\"name\":\"Leon\",\"score\":20}],\"cur\":1,\"target\":200,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0},{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0},{\"r\":1,\"n\":\"Leon\",\"d\":10,\"x\":\"Kamień +10\",\"k\":\"m\",\"s\":10,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Kasia\",\"d\":85,\"x\":\"Kamień +15 · Potrójny +70\",\"k\":\"m\",\"s\":15,\"b\":70,\"w\":0}],\"t\":{\"sum\":null,\"draws\":0,\"bonus\":0},\"sheet\":\"end\",\"setup\":{\"n\":2,\"names\":[\"Kasia\",\"Leon\",\"\",\"\"],\"target\":200,\"start\":0},\"end\":{\"mode\":0,\"rem\":{\"1\":\"5\"}},\"view\":\"game\"}"
+  ]
+}

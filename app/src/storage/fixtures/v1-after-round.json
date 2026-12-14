@@ -1,0 +1,91 @@
+{
+  "st": {
+    "players": [
+      {
+        "name": "Ania",
+        "score": 164
+      },
+      {
+        "name": "Bartek",
+        "score": 9
+      },
+      {
+        "name": "Celina",
+        "score": -25
+      }
+    ],
+    "cur": 0,
+    "target": 400,
+    "round": 2,
+    "hist": [
+      {
+        "r": 1,
+        "n": "Ania",
+        "d": 52,
+        "x": "Koniec rundy: +25 i kamienie rywali 27",
+        "k": "w"
+      },
+      {
+        "r": 1,
+        "n": "Ania",
+        "d": 65,
+        "x": "Kamień +15 · Sześciokąt +50",
+        "k": "m",
+        "s": 15,
+        "b": 50,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Celina",
+        "d": -25,
+        "x": "Brak ruchu po 3 dobraniach −10 · Dobrane kamienie (3) −15",
+        "k": "m",
+        "s": null,
+        "b": 0,
+        "w": 3
+      },
+      {
+        "r": 1,
+        "n": "Bartek",
+        "d": 9,
+        "x": "Kamień +9",
+        "k": "m",
+        "s": 9,
+        "b": 0,
+        "w": 0
+      },
+      {
+        "r": 1,
+        "n": "Ania",
+        "d": 47,
+        "x": "Kamień +12 · Most +40 · Dobrane kamienie (1) −5",
+        "k": "m",
+        "s": 12,
+        "b": 40,
+        "w": 1
+      }
+    ],
+    "t": {
+      "sum": null,
+      "draws": 0,
+      "bonus": 0
+    },
+    "sheet": null,
+    "setup": {
+      "n": 3,
+      "names": ["Ania", "Bartek", "Celina", ""],
+      "target": 400,
+      "start": 0
+    },
+    "end": null,
+    "view": "game"
+  },
+  "undo": [
+    "{\"players\":[{\"name\":\"Ania\",\"score\":0},{\"name\":\"Bartek\",\"score\":0},{\"name\":\"Celina\",\"score\":0}],\"cur\":0,\"target\":400,\"round\":1,\"hist\":[],\"t\":{\"sum\":12,\"draws\":1,\"bonus\":40},\"sheet\":null,\"setup\":{\"n\":3,\"names\":[\"Ania\",\"Bartek\",\"Celina\",\"\"],\"target\":400,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Ania\",\"score\":47},{\"name\":\"Bartek\",\"score\":0},{\"name\":\"Celina\",\"score\":0}],\"cur\":1,\"target\":400,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Ania\",\"d\":47,\"x\":\"Kamień +12 · Most +40 · Dobrane kamienie (1) −5\",\"k\":\"m\",\"s\":12,\"b\":40,\"w\":1}],\"t\":{\"sum\":9,\"draws\":0,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":3,\"names\":[\"Ania\",\"Bartek\",\"Celina\",\"\"],\"target\":400,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Ania\",\"score\":47},{\"name\":\"Bartek\",\"score\":9},{\"name\":\"Celina\",\"score\":0}],\"cur\":2,\"target\":400,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Bartek\",\"d\":9,\"x\":\"Kamień +9\",\"k\":\"m\",\"s\":9,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Ania\",\"d\":47,\"x\":\"Kamień +12 · Most +40 · Dobrane kamienie (1) −5\",\"k\":\"m\",\"s\":12,\"b\":40,\"w\":1}],\"t\":{\"sum\":\"x\",\"draws\":3,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":3,\"names\":[\"Ania\",\"Bartek\",\"Celina\",\"\"],\"target\":400,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Ania\",\"score\":47},{\"name\":\"Bartek\",\"score\":9},{\"name\":\"Celina\",\"score\":-25}],\"cur\":0,\"target\":400,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Celina\",\"d\":-25,\"x\":\"Brak ruchu po 3 dobraniach −10 · Dobrane kamienie (3) −15\",\"k\":\"m\",\"s\":null,\"b\":0,\"w\":3},{\"r\":1,\"n\":\"Bartek\",\"d\":9,\"x\":\"Kamień +9\",\"k\":\"m\",\"s\":9,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Ania\",\"d\":47,\"x\":\"Kamień +12 · Most +40 · Dobrane kamienie (1) −5\",\"k\":\"m\",\"s\":12,\"b\":40,\"w\":1}],\"t\":{\"sum\":15,\"draws\":0,\"bonus\":50},\"sheet\":null,\"setup\":{\"n\":3,\"names\":[\"Ania\",\"Bartek\",\"Celina\",\"\"],\"target\":400,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Ania\",\"score\":112},{\"name\":\"Bartek\",\"score\":9},{\"name\":\"Celina\",\"score\":-25}],\"cur\":1,\"target\":400,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Ania\",\"d\":65,\"x\":\"Kamień +15 · Sześciokąt +50\",\"k\":\"m\",\"s\":15,\"b\":50,\"w\":0},{\"r\":1,\"n\":\"Celina\",\"d\":-25,\"x\":\"Brak ruchu po 3 dobraniach −10 · Dobrane kamienie (3) −15\",\"k\":\"m\",\"s\":null,\"b\":0,\"w\":3},{\"r\":1,\"n\":\"Bartek\",\"d\":9,\"x\":\"Kamień +9\",\"k\":\"m\",\"s\":9,\"b\":0,\"w\":0},{\"r\":1,\"n\":\"Ania\",\"d\":47,\"x\":\"Kamień +12 · Most +40 · Dobrane kamienie (1) −5\",\"k\":\"m\",\"s\":12,\"b\":40,\"w\":1}],\"t\":{\"sum\":null,\"draws\":0,\"bonus\":0},\"sheet\":\"end\",\"setup\":{\"n\":3,\"names\":[\"Ania\",\"Bartek\",\"Celina\",\"\"],\"target\":400,\"start\":0},\"end\":{\"mode\":0,\"rem\":{\"1\":\"17\",\"2\":\"10\"}},\"view\":\"game\"}"
+  ]
+}

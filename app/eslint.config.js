@@ -17,17 +17,25 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['src/rules/**/*.ts'],
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    files: ['src/rules/**/*.ts', 'src/state/**/*.ts', 'src/storage/**/*.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           paths: [
-            { name: 'react', message: 'The rules module must stay pure.' },
-            { name: 'react-dom', message: 'The rules module must stay pure.' },
+            { name: 'react', message: 'Pure modules must stay pure.' },
+            { name: 'react-dom', message: 'Pure modules must stay pure.' },
           ],
           patterns: [
-            { group: ['react/*', 'react-dom/*'], message: 'Keep rules pure.' },
+            {
+              group: ['react/*', 'react-dom/*'],
+              message: 'Pure modules must stay pure.',
+            },
           ],
         },
       ],
@@ -35,7 +43,7 @@ export default tseslint.config(
         'error',
         ...['window', 'document', 'localStorage'].map((name) => ({
           name,
-          message: 'The rules module must not touch the DOM.',
+          message: 'Pure modules must not touch the DOM.',
         })),
       ],
     },

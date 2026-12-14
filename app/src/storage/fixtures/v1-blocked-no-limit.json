@@ -1,0 +1,72 @@
+{
+  "st": {
+    "players": [
+      {
+        "name": "Dorota",
+        "score": 56
+      },
+      {
+        "name": "Edek",
+        "score": -28
+      }
+    ],
+    "cur": 0,
+    "target": 0,
+    "round": 2,
+    "hist": [
+      {
+        "r": 1,
+        "n": "Edek",
+        "d": -23,
+        "x": "Blokada, pozostałe kamienie",
+        "k": "b"
+      },
+      {
+        "r": 1,
+        "n": "Dorota",
+        "d": -12,
+        "x": "Blokada, pozostałe kamienie",
+        "k": "b"
+      },
+      {
+        "r": 1,
+        "n": "Edek",
+        "d": -5,
+        "x": "Kamień +5 · Dobrane kamienie (2) −10",
+        "k": "m",
+        "s": 5,
+        "b": 0,
+        "w": 2
+      },
+      {
+        "r": 1,
+        "n": "Dorota",
+        "d": 68,
+        "x": "Kamień +8 · Podwójny +60",
+        "k": "m",
+        "s": 8,
+        "b": 60,
+        "w": 0
+      }
+    ],
+    "t": {
+      "sum": null,
+      "draws": 0,
+      "bonus": 0
+    },
+    "sheet": null,
+    "setup": {
+      "n": 2,
+      "names": ["Dorota", "Edek", "", ""],
+      "target": 0,
+      "start": 0
+    },
+    "end": null,
+    "view": "game"
+  },
+  "undo": [
+    "{\"players\":[{\"name\":\"Dorota\",\"score\":0},{\"name\":\"Edek\",\"score\":0}],\"cur\":0,\"target\":0,\"round\":1,\"hist\":[],\"t\":{\"sum\":8,\"draws\":0,\"bonus\":60},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Dorota\",\"Edek\",\"\",\"\"],\"target\":0,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Dorota\",\"score\":68},{\"name\":\"Edek\",\"score\":0}],\"cur\":1,\"target\":0,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Dorota\",\"d\":68,\"x\":\"Kamień +8 · Podwójny +60\",\"k\":\"m\",\"s\":8,\"b\":60,\"w\":0}],\"t\":{\"sum\":5,\"draws\":2,\"bonus\":0},\"sheet\":null,\"setup\":{\"n\":2,\"names\":[\"Dorota\",\"Edek\",\"\",\"\"],\"target\":0,\"start\":0},\"end\":null,\"view\":\"game\"}",
+    "{\"players\":[{\"name\":\"Dorota\",\"score\":68},{\"name\":\"Edek\",\"score\":-5}],\"cur\":0,\"target\":0,\"round\":1,\"hist\":[{\"r\":1,\"n\":\"Edek\",\"d\":-5,\"x\":\"Kamień +5 · Dobrane kamienie (2) −10\",\"k\":\"m\",\"s\":5,\"b\":0,\"w\":2},{\"r\":1,\"n\":\"Dorota\",\"d\":68,\"x\":\"Kamień +8 · Podwójny +60\",\"k\":\"m\",\"s\":8,\"b\":60,\"w\":0}],\"t\":{\"sum\":null,\"draws\":0,\"bonus\":0},\"sheet\":\"end\",\"setup\":{\"n\":2,\"names\":[\"Dorota\",\"Edek\",\"\",\"\"],\"target\":0,\"start\":0},\"end\":{\"mode\":\"block\",\"rem\":{\"0\":\"12\",\"1\":\"23\"}},\"view\":\"game\"}"
+  ]
+}
