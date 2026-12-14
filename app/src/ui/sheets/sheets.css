@@ -103,3 +103,69 @@
     scale: none;
   }
 }
+
+.endround-choice,
+.endround-rack {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 16px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+.endround-choice {
+  cursor: pointer;
+}
+.endround-choice > span:first-child,
+.endround-rack > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.endround-rack {
+  cursor: text;
+}
+.endround-input {
+  flex: none;
+  width: 6.5em;
+  text-align: right;
+}
+.endround-note {
+  margin: 0;
+  padding: 0 16px 12px;
+  color: var(--ink2);
+  font-weight: 600;
+}
+.gameover-winner {
+  margin: 0 0 12px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.gameover-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gameover-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gameover-score {
+  flex: none;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}

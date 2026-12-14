@@ -4,7 +4,8 @@ import { pl } from '../i18n/pl'
 import type { Tab } from '../state/types'
 import { Button } from '../ui/kit/Button'
 import { GameView } from '../ui/game/GameView'
-import { Sheet } from '../ui/kit/Sheet'
+import { EndRoundSheet } from '../ui/sheets/EndRoundSheet'
+import { GameOverSheet } from '../ui/sheets/GameOverSheet'
 import { SetupSheet } from '../ui/sheets/SetupSheet'
 import { useSaveMove } from '../ui/game/useSaveMove'
 import './shell.css'
@@ -67,9 +68,6 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [ui.tab])
 
-  const close = game ? () => dispatch({ type: 'closeSheet' }) : undefined
-  const cancel = close && <Button onClick={close}>{pl.shell.cancel}</Button>
-
   return (
     <div className="shell app-frame">
       <header className="shell-bar">
@@ -116,16 +114,8 @@ export default function App() {
         ))}
       </nav>
       {ui.sheet === 'setup' && <SetupSheet />}
-      {ui.sheet === 'endRound' && game && (
-        <Sheet
-          title={pl.endRound.title(game.round)}
-          left={cancel}
-          onClose={close}
-        />
-      )}
-      {ui.sheet === 'gameOver' && (
-        <Sheet title={pl.gameOver.title} left={cancel} onClose={close} />
-      )}
+      {ui.sheet === 'endRound' && <EndRoundSheet />}
+      {ui.sheet === 'gameOver' && <GameOverSheet />}
     </div>
   )
 }

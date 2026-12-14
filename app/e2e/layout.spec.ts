@@ -77,3 +77,26 @@ test('the setup sheet fits a 360 px phone', async ({ page }) => {
   expect(m.page).toBeLessThanOrEqual(360)
   expect(m.small).toBe(0)
 })
+
+test('the end-round sheet fits a 360 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.addInitScript((doc) => {
+    localStorage.setItem('triominos/state', doc)
+  }, SEED)
+  await page.goto('/triominos/')
+  await page.getByRole('button', { name: 'Koniec rundy' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Koniec rundy 1' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: /Blokada/ }).click()
+  await expect(dialog.getByRole('textbox')).toHaveCount(3)
+  const m = (await page.evaluate(`({
+    scroll: document.querySelector('.kit-sheet').scrollWidth,
+    client: document.querySelector('.kit-sheet').clientWidth,
+    page: document.documentElement.scrollWidth,
+    small: [...document.querySelectorAll('.kit-sheet button, .kit-sheet input')]
+      .filter((e) => e.getBoundingClientRect().height < 44).length,
+  })`)) as { scroll: number; client: number; page: number; small: number }
+  expect(m.scroll).toBeLessThanOrEqual(m.client)
+  expect(m.page).toBeLessThanOrEqual(360)
+  expect(m.small).toBe(0)
+})
