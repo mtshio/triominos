@@ -4,7 +4,7 @@ import { pl } from '../../i18n/pl'
 import type { PlayerId } from '../../rules'
 import { board, crowned, type Gap } from '../../stats'
 import { PLAYER_COLORS } from '../../styles/palette'
-import { displayName } from '../format'
+import { displayName, plain } from '../format'
 import { Crown } from './Crown'
 import { ScoreCounter } from './ScoreCounter'
 
@@ -33,7 +33,7 @@ export function PlayerTile({ playerId }: { playerId: PlayerId }) {
   const crowns = crowned(game).includes(playerId)
   const label = [
     name,
-    row.score,
+    plain(row.score),
     crowns && pl.game.leading.toLowerCase(),
     current && pl.game.now,
   ]

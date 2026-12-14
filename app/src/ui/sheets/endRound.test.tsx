@@ -145,3 +145,44 @@ it('Nowa gra on game over opens the setup sheet', () => {
   )
   expect(dlg('Nowa gra')).toBeInTheDocument()
 })
+
+it('game over shows negative totals with U+2212', () => {
+  renderApp(
+    play([
+      ...three(200),
+      { type: 'openEndRound' },
+      { type: 'endRoundMode', mode: 'blocked' },
+      { type: 'endRoundRack', playerId: 'p1', value: '12' },
+      { type: 'saveEndRound' },
+      { type: 'openEndRound' },
+      { type: 'endRoundMode', mode: 'p2' },
+      { type: 'endRoundRack', playerId: 'p1', value: '200' },
+      { type: 'saveEndRound' },
+    ]),
+  )
+  const rows = within(dlg('Koniec gry')).getAllByRole('listitem')
+  expect(rows[2]).toHaveTextContent('Ala')
+  expect(rows[2]).toHaveTextContent('−12')
+  expect(rows[2].textContent).not.toContain('-')
+})
+
+it('blank names show as Gracz N everywhere in both sheets', () => {
+  const names = ['', ' ', 'Ela']
+  const start = startedGame(names, 200)
+  renderApp(play([...start, { type: 'openEndRound' }]))
+  const d = within(dlg('Koniec rundy 1'))
+  expect(d.getByRole('button', { name: /^Gracz 1/ })).toBeInTheDocument()
+  expect(d.getByRole('button', { name: /^Gracz 2/ })).toBeInTheDocument()
+  pick(/^Gracz 1/)
+  expect(rack('Gracz 2')).toBeInTheDocument()
+  expect(rack('Ela')).toBeInTheDocument()
+  setRack('Gracz 2', '200')
+  expect(screen.getByText(/^Gracz 1 dostaje \+225/)).toBeInTheDocument()
+  fireEvent.click(save())
+  const over = within(dlg('Koniec gry'))
+  expect(over.getByText('Wygrywa Gracz 1')).toBeInTheDocument()
+  const rows = over.getAllByRole('listitem')
+  expect(rows[0]).toHaveTextContent('Gracz 1')
+  expect(rows[1]).toHaveTextContent('Gracz 2')
+  expect(rows[2]).toHaveTextContent('Ela')
+})

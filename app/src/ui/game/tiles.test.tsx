@@ -290,3 +290,18 @@ it('turns the press off for both reduced-motion paths', () => {
     new RegExp(`\\[data-reduce-motion\\] \\.tile \\{\\s*${zero}`),
   )
 })
+
+it('shows a negative score with U+2212 in the tile and its name', () => {
+  const state = play([
+    ...startedGame(['Ala', 'Ola']),
+    { type: 'openEndRound' },
+    { type: 'endRoundMode', mode: 'blocked' },
+    { type: 'endRoundRack', playerId: 'p1', value: '7' },
+    { type: 'endRoundRack', playerId: 'p2', value: '3' },
+    { type: 'saveEndRound' },
+  ])
+  mount(state)
+  expect(counter(/Ala/)).toHaveTextContent('−7')
+  expect(counter(/Ala/).textContent).not.toContain('-')
+  expect(tile(/Ala/)).toHaveAccessibleName(/^Ala, −7/)
+})

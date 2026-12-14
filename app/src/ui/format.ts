@@ -11,6 +11,11 @@ export function signed(n: number): string {
   return '0'
 }
 
+/** '12', '−25' (U+2212): a score or total, no plus sign. */
+export function plain(n: number): string {
+  return n < 0 ? `${MINUS}${Math.abs(n)}` : String(Math.abs(n))
+}
+
 /** One decimal, '.' separator, U+2212 for negatives. */
 export function decimal(n: number): string {
   const s = Math.abs(n).toFixed(1)

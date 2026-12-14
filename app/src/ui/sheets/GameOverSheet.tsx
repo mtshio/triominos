@@ -2,7 +2,7 @@ import { useGame } from '../../app/useGame'
 import { pl } from '../../i18n/pl'
 import { ranking } from '../../stats'
 import { gameWinners, scores } from '../../state/selectors'
-import { displayName } from '../format'
+import { displayName, plain } from '../format'
 import { Button } from '../kit/Button'
 import { Cell, Group } from '../kit/Group'
 import { Sheet } from '../kit/Sheet'
@@ -46,7 +46,7 @@ export function GameOverSheet() {
             <li key={id}>
               <Cell>
                 <span className="gameover-name">{name(id)}</span>
-                <span className="gameover-score">{totals[id] ?? 0}</span>
+                <span className="gameover-score">{plain(totals[id] ?? 0)}</span>
               </Cell>
             </li>
           ))}

@@ -6,6 +6,7 @@ import {
   describeEntry,
   displayName,
   lineLabel,
+  plain,
   signed,
 } from './format'
 
@@ -31,6 +32,13 @@ function move(o: {
 }
 
 describe('format', () => {
+  it('plain', () => {
+    expect(plain(12)).toBe('12')
+    expect(plain(-25)).toBe('−25')
+    expect(plain(0)).toBe('0')
+    expect(plain(-0)).toBe('0')
+  })
+
   it('signed', () => {
     expect(signed(12)).toBe('+12')
     expect(signed(-25)).toBe('−25')

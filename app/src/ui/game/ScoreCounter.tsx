@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../../app/useReducedMotion'
-import { signed } from '../format'
+import { plain, signed } from '../format'
 
 type Mode = 'up' | 'dn' | null
 
@@ -118,7 +118,7 @@ export function ScoreCounter({
   return (
     <span className="sc-wrap">
       <span className={className} data-value={value}>
-        {shown}
+        {plain(shown)}
       </span>
       {pop && (
         <span
