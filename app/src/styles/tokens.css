@@ -1,0 +1,24 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9f1ff, #0b1022);
+  --frame: light-dark(#ffffff, #161d36);
+  --dot: light-dark(#d5e2fb, #232c4d);
+  --card: light-dark(#ffffff, #1c2442);
+  --ink: light-dark(#1d2340, #f4f6ff);
+  --ink2: light-dark(#5a6283, #aab2d6);
+  --red: #ff4d5e;
+  --gold: #ffc531;
+  --sky: #2f8cff;
+  --font: 'Baloo 2', -apple-system, system-ui, sans-serif;
+  --shadow-depth: 7px;
+  --press-depth: 5px;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --space: 12px;
+}
+
+.app-frame {
+  background-color: var(--frame);
+  background-image: radial-gradient(var(--dot) 1.5px, transparent 1.5px);
+  background-size: 18px 18px;
+}

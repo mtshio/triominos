@@ -33,7 +33,11 @@ scaffold, the pure scoring module in `app/src/rules/`, the app state in
 `app/src/state/` (reducer, undo), persistence in `app/src/storage/` (key
 `triominos/state`, version 2; migration from `triominos-licznik-v1`; backup
 key `triominos/state-backup`) and the React `GameProvider` in `app/src/app/`.
-It is not deployed;
+The arcade UI is being built on top (phase 4a): derived stats in
+`app/src/stats/`, views and sheets in `app/src/ui/`, design tokens, the
+self-hosted Baloo 2 font and base CSS in `app/src/styles/`, Polish copy in
+`app/src/i18n/`, and sound/motion settings under the `triominos/settings`
+key. It is not deployed;
 the live app is still the root single file. Keep saved games working across
 the rewrite.
 

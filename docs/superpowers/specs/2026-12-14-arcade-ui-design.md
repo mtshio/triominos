@@ -367,7 +367,8 @@ styles/    Design tokens (colours, shadows, radii, font) as CSS variables.
 Phase 4 becomes three pull requests, each planned and reviewed on its own:
 
 - **4a. Arcade UI parity.** Tokens, font, every screen from `project.md` §4
-  in the new style, the counter with stars (no other effects), settings for
+  in the new style, the counter with count-up, glow, bump and the +N/−N pop
+  (its stars and tick sound arrive with the engine in 4b), settings for
   sound and motion stored but not yet used by effects.
 - **4b. Moments, effects and sound.** `moments/` (section 5), engine,
   director, captions, sound, podium.
