@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import type { Bonus } from './constants'
 import { scoreTurn, type Drawn, type Turn } from './turn'
@@ -112,5 +113,11 @@ describe('scoreTurn', () => {
   it.each([4, -1, 1.5])('R3.8 rejects drawn count %s', (n) => {
     expect(() => scoreTurn(noTile(n as Drawn))).toThrow(RangeError)
     expect(() => scoreTurn(tile(5, 0, n as Drawn))).toThrow(RangeError)
+  })
+
+  it.each([45, '50', undefined, NaN])('R4.2 rejects bonus %s', (bonus) => {
+    expect(() => scoreTurn(tile(5, bonus as unknown as Bonus, 0))).toThrow(
+      RangeError,
+    )
   })
 })

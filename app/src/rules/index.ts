@@ -1,4 +1,5 @@
 export * from './constants'
+export * from './types'
 export * from './turn'
 export * from './roundEnd'
 export * from './game'

@@ -1,6 +1,6 @@
 import { GO_OUT_BONUS } from './constants'
+import type { PlayerId } from './types'
 
-export type PlayerId = string
 /** Remaining tile-pip sum per player. A missing entry counts as 0. */
 export type Racks = Partial<Record<PlayerId, number>>
 

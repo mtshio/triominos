@@ -28,8 +28,10 @@ cache), `manifest.webmanifest`, icons. No build step. State is kept in
 `localStorage` (`triominos-licznik-v1`, `triominos-wake`). Hosted on GitHub
 Pages.
 
-A rewrite to React + Vite + TypeScript (still a PWA) is planned; keep saved
-games working across it.
+The rewrite to React + Vite + TypeScript (still a PWA) has started in `app/`:
+scaffold plus the pure scoring module in `app/src/rules/`. It is not deployed;
+the live app is still the root single file. Keep saved games working across
+the rewrite.
 
 ## Commands
 
@@ -38,6 +40,7 @@ Run from `app/`:
 - `npm run dev`: Vite dev server
 - `npm run build`: typecheck, then production build into `dist/`
 - `npm run preview`: serve the production build
+- `typescript` is pinned to 6.0.x because typescript-eslint 8.x supports `<6.1.0`; bump together.
 - `npm run typecheck`: `tsc -b`
 - `npm run lint`: ESLint
 - `npm run format`: Prettier check

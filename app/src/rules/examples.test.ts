@@ -1,3 +1,4 @@
+// @vitest-environment node
 // Worked examples from docs/game-rules.md §8, replayed against the rules.
 import { describe, expect, it } from 'vitest'
 import {
@@ -8,10 +9,9 @@ import {
   winners,
   type PlayerId,
   type RoundEnd,
+  type Scores,
   type Turn,
 } from './index'
-
-type Scores = Record<PlayerId, number>
 
 function applyTurn(scores: Scores, id: PlayerId, turn: Turn): Scores {
   return { ...scores, [id]: scores[id]! + scoreTurn(turn).total }
@@ -23,7 +23,7 @@ function applyRoundEnd(
   playerIds: PlayerId[],
 ): Scores {
   const delta = scoreRoundEnd(end, playerIds)
-  const next: Scores = { ...scores }
+  const next: Record<PlayerId, number> = { ...scores }
   for (const id of playerIds) next[id] = scores[id]! + delta[id]!
   return next
 }
@@ -137,6 +137,38 @@ describe('§8.4 last round', () => {
     expect(scores).toEqual({ ana: 385, ben: 300, cy: 402 })
     reached = updateLimitReached(reached, scores, limit)
     expect(reached).toBe(true)
-    expect(winners(scores)).toEqual(['cy'])
+    expect(winners(scores, ['ana', 'ben', 'cy'])).toEqual(['cy'])
+  })
+})
+
+describe('edge cases', () => {
+  it('E4 pool empty at the start of a turn: skip for 0', () => {
+    expect(scoreTurn({ placement: noTile, drawn: 0 })).toEqual({
+      total: 0,
+      lines: [{ kind: 'pass', points: 0 }],
+    })
+  })
+
+  it('E7 last tile 1-1-5 closes a double hexagon, then going out', () => {
+    const ids = ['ana', 'ben']
+    let scores: Scores = { ana: 100, ben: 100 }
+    scores = applyTurn(scores, 'ana', { placement: tile(7, 60), drawn: 0 })
+    expect(scores.ana).toBe(167)
+    scores = applyRoundEnd(
+      scores,
+      { kind: 'wentOut', playerId: 'ana', racks: { ben: 9 } },
+      ids,
+    )
+    expect(scores).toEqual({ ana: 201, ben: 100 })
+  })
+
+  it('E10 two players pass the limit in one round: highest wins', () => {
+    const ids = ['ana', 'ben', 'cy']
+    let scores: Scores = { ana: 390, ben: 395, cy: 100 }
+    scores = applyTurn(scores, 'ana', { placement: tile(12), drawn: 0 })
+    scores = applyTurn(scores, 'ben', { placement: tile(15, 50), drawn: 0 })
+    expect(scores).toEqual({ ana: 402, ben: 460, cy: 100 })
+    expect(updateLimitReached(false, scores, 400)).toBe(true)
+    expect(winners(scores, ids)).toEqual(['ben'])
   })
 })
