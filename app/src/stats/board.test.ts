@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { board, crownHolder, crowned, ranking } from './board'
-import { blocked, game, gameWithScores, tileMove } from './testGame'
+import { blocked, game, gameWithScores, tileMove } from '../test/statsGame'
 
 describe('board', () => {
   it('ranks, gaps and bar for a sole leader with a shared second place', () => {
@@ -89,26 +89,29 @@ describe('crown', () => {
   })
 
   it('does not crown a transient leader inside a blocked round end', () => {
-    // p1 and p2 tie at 10; blocked: p1 -5 then p2 -20 then p3 -8 is one step.
-    // After p1's entry alone p2 would lead; applied together p1 leads.
+    // p1 10, p2 10 (holder p1). Blocked: p1 -10, p2 -30, p3 0 -> p1 0, p2 -20,
+    // p3 0. Grouped: tie at top, holder stays p1. Ungrouped: after p1's entry
+    // p2 would lead alone (10) and become holder.
     const g = game(3, [
       tileMove('p1', 10),
       tileMove('p2', 10),
-      tileMove('p3', 0),
-      blocked('p1', -5),
-      blocked('p2', -20),
-      blocked('p3', -8),
+      blocked('p1', -10),
+      blocked('p2', -30),
+      blocked('p3', 0),
     ])
     expect(crownHolder(g)).toBe('p1')
   })
 
   it('treats blocked entries of different rounds as separate steps', () => {
+    // p1 10, p2 10 (holder p1). Round 1 block p1 -10 -> p2 leads alone and is
+    // crowned; round 2 block p2 -10 -> tie, holder stays p2. Grouped as one
+    // step it would be a tie and the holder would stay p1.
     const g = game(2, [
       tileMove('p1', 10),
-      blocked('p1', -5, 1),
-      blocked('p2', -1, 2),
+      tileMove('p2', 10),
+      blocked('p1', -10, 1),
+      blocked('p2', -10, 2),
     ])
-    // after round 1 block: p1 5, p2 0 -> p1; then p2 -1 -> p1 still
-    expect(crownHolder(g)).toBe('p1')
+    expect(crownHolder(g)).toBe('p2')
   })
 })

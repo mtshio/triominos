@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { playerStats } from './playerStats'
 import { records } from './records'
-import { game, noTileMove, tileMove } from './testGame'
+import { game, noTileMove, tileMove } from '../test/statsGame'
 
 const byKind = (g: ReturnType<typeof game>) =>
   Object.fromEntries(records(playerStats(g)).map((r) => [r.kind, r]))

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { playerStats } from './playerStats'
-import { blocked, game, noTileMove, tileMove, wentOut } from './testGame'
+import { blocked, game, noTileMove, tileMove, wentOut } from '../test/statsGame'
 
 const g = game(2, [
   tileMove('p1', 10),
