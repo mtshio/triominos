@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useGame } from '../../app/useGame'
 import { useSettings } from '../../app/useSettings'
-import { useWakeLock } from '../../app/useWakeLock'
+import { useWakeLockState } from '../../app/wakeLockContext'
 import { pl } from '../../i18n/pl'
 import { Cell, Group } from '../kit/Group'
 import { Switch } from '../kit/Switch'
@@ -10,7 +10,7 @@ import './settings.css'
 export function SettingsView() {
   const { state, dispatch, canUndo } = useGame()
   const { settings, update } = useSettings()
-  const wake = useWakeLock()
+  const wake = useWakeLockState()
   const volumeId = useId()
   const percent = Math.round(settings.volume * 100)
 

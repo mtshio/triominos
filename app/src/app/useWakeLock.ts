@@ -43,13 +43,18 @@ function createActiveStore() {
   }
 }
 
-/** Keeps the screen awake while wanted (live app: index.html "blokada"). */
-export function useWakeLock(): {
+export type WakeLockState = {
   supported: boolean
   wanted: boolean
   active: boolean
   setWanted(on: boolean): void
-} {
+}
+
+/**
+ * Keeps the screen awake while wanted (live app: index.html "blokada").
+ * Call it once, at app level; views read it through `useWakeLockState`.
+ */
+export function useWakeLock(): WakeLockState {
   const { storage } = useSettings()
   const supported = 'wakeLock' in navigator
   const [wanted, setWantedState] = useState(() => readWanted(storage))
@@ -85,7 +90,8 @@ export function useWakeLock(): {
       })
       store.set(true)
     } catch {
-      sentinel.current = null
+      // Denied or failed: nothing to hold. A stale request must not touch the
+      // sentinel a newer generation may already own.
     } finally {
       if (generation.current === gen) pending.current = false
     }

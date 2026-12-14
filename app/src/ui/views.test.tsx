@@ -178,7 +178,6 @@ it('settings: wake lock unsupported text', () => {
 })
 
 it('settings: wake lock pending and off texts', () => {
-  vi.stubGlobal('wakeLock', undefined)
   Object.defineProperty(navigator, 'wakeLock', {
     value: { request: () => new Promise(() => {}) },
     configurable: true,

@@ -14,6 +14,8 @@ import { useSaveMove } from '../ui/game/useSaveMove'
 import '../ui/views.css'
 import './shell.css'
 import { useGame } from './useGame'
+import { useWakeLock } from './useWakeLock'
+import { WakeLockContext } from './wakeLockContext'
 
 const TAB_ICONS: Record<Tab, ReactNode> = {
   game: (
@@ -47,6 +49,8 @@ export default function App() {
   const { state, dispatch, canUndo } = useGame()
   const { game, ui } = state.app
   const { canSave, save } = useSaveMove()
+  // Once, for the whole app: the lock must outlive every tab.
+  const wake = useWakeLock()
 
   useEffect(() => {
     if (!canSave) return
@@ -73,56 +77,58 @@ export default function App() {
   }, [ui.tab])
 
   return (
-    <div className="shell app-frame">
-      <header className="shell-bar">
-        <div>
-          <Button onClick={() => dispatch({ type: 'openNewGame' })}>
-            {pl.shell.newGame}
-          </Button>
-        </div>
-        <div className="shell-bar-mid">
-          {game ? pl.shell.round(game.round) : ''}
-        </div>
-        <div className="shell-bar-right">
-          <Button
-            disabled={!canUndo}
-            onClick={() => dispatch({ type: 'undo' })}
-          >
-            {pl.shell.undo}
-          </Button>
-          <Button
-            variant="primary"
-            disabled={!game}
-            onClick={() => dispatch({ type: 'openEndRound' })}
-          >
-            {pl.shell.endRound}
-          </Button>
-        </div>
-      </header>
-      <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
-      <main className="shell-main" data-view={ui.tab}>
-        {ui.tab === 'game' && <GameView />}
-        {ui.tab === 'rank' && <RankView />}
-        {ui.tab === 'history' && <HistoryView />}
-        {ui.tab === 'settings' && <SettingsView />}
-      </main>
-      <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            className="shell-tab"
-            aria-current={ui.tab === tab ? 'page' : undefined}
-            onClick={() => dispatch({ type: 'switchTab', tab })}
-          >
-            {TAB_ICONS[tab]}
-            {pl.shell.tabs[tab]}
-          </button>
-        ))}
-      </nav>
-      {ui.sheet === 'setup' && <SetupSheet />}
-      {ui.sheet === 'endRound' && <EndRoundSheet />}
-      {ui.sheet === 'gameOver' && <GameOverSheet />}
-    </div>
+    <WakeLockContext value={wake}>
+      <div className="shell app-frame">
+        <header className="shell-bar">
+          <div>
+            <Button onClick={() => dispatch({ type: 'openNewGame' })}>
+              {pl.shell.newGame}
+            </Button>
+          </div>
+          <div className="shell-bar-mid">
+            {game ? pl.shell.round(game.round) : ''}
+          </div>
+          <div className="shell-bar-right">
+            <Button
+              disabled={!canUndo}
+              onClick={() => dispatch({ type: 'undo' })}
+            >
+              {pl.shell.undo}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!game}
+              onClick={() => dispatch({ type: 'openEndRound' })}
+            >
+              {pl.shell.endRound}
+            </Button>
+          </div>
+        </header>
+        <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
+        <main className="shell-main" data-view={ui.tab}>
+          {ui.tab === 'game' && <GameView />}
+          {ui.tab === 'rank' && <RankView />}
+          {ui.tab === 'history' && <HistoryView />}
+          {ui.tab === 'settings' && <SettingsView />}
+        </main>
+        <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
+          {TABS.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className="shell-tab"
+              aria-current={ui.tab === tab ? 'page' : undefined}
+              onClick={() => dispatch({ type: 'switchTab', tab })}
+            >
+              {TAB_ICONS[tab]}
+              {pl.shell.tabs[tab]}
+            </button>
+          ))}
+        </nav>
+        {ui.sheet === 'setup' && <SetupSheet />}
+        {ui.sheet === 'endRound' && <EndRoundSheet />}
+        {ui.sheet === 'gameOver' && <GameOverSheet />}
+      </div>
+    </WakeLockContext>
   )
 }
