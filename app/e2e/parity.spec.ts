@@ -19,14 +19,20 @@ test('a full game: moves, bonus, draws, end round, game over, undo', async ({
 
   // 15 + 70 (triple hexagon) - 5 for one drawn tile.
   await saveMove(page, 15, { bonus: 'Potrójny', drawn: 1 })
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 80/)
+  await expect(tile(page, 'Ala')).toHaveAttribute(
+    'aria-label',
+    /^Ala, 80(\D|$)/,
+  )
 
   // No move after 3 draws: -15 - 10, shown with U+2212.
   await saveMove(page, 'Brak ruchu', { drawn: 3 })
-  await expect(tile(page, 'Ola')).toHaveAttribute('aria-label', /^Ola, −25/)
+  await expect(tile(page, 'Ola')).toHaveAttribute(
+    'aria-label',
+    /^Ola, −25(\D|$)/,
+  )
 
   await page.getByRole('button', { name: 'Cofnij' }).click()
-  await expect(tile(page, 'Ola')).toHaveAttribute('aria-label', /^Ola, 0/)
+  await expect(tile(page, 'Ola')).toHaveAttribute('aria-label', /^Ola, 0(\D|$)/)
   await expect(page.getByRole('button', { name: 'Ola, 0' })).toBeVisible()
 
   await openTab(page, 'Historia')
@@ -40,7 +46,10 @@ test('a full game: moves, bonus, draws, end round, game over, undo', async ({
   await dialog.getByRole('textbox', { name: 'Ola' }).fill('10')
   await dialog.getByRole('button', { name: 'Zapisz', exact: true }).click()
   await expect(dialog).toBeHidden()
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 115/)
+  await expect(tile(page, 'Ala')).toHaveAttribute(
+    'aria-label',
+    /^Ala, 115(\D|$)/,
+  )
 
   await saveMove(page, 15, { bonus: 'Potrójny' })
   await saveMove(page, 0)
@@ -103,10 +112,13 @@ test('swipe left on the turn panel saves the move', async ({
   // A short or mostly vertical drag never saves.
   await drag(-40, 0)
   await drag(-100, 120)
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 0/)
+  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 0(\D|$)/)
   // A clear left swipe saves.
   await drag(-150, 10)
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 12/)
+  await expect(tile(page, 'Ala')).toHaveAttribute(
+    'aria-label',
+    /^Ala, 12(\D|$)/,
+  )
 })
 
 test('Enter saves on desktop', async ({ page, hasTouch }) => {
@@ -116,16 +128,22 @@ test('Enter saves on desktop', async ({ page, hasTouch }) => {
   await page.getByRole('button', { name: '9', exact: true }).click()
   await page.evaluate('document.activeElement.blur()')
   await page.keyboard.press('Enter')
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 9/)
+  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 9(\D|$)/)
 })
 
 test('state survives a reload', async ({ page }) => {
   await open(page)
   await newGame(page, ['Ala', 'Ola'], '300')
   await saveMove(page, 11, { bonus: 'Most' })
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 51/)
+  await expect(tile(page, 'Ala')).toHaveAttribute(
+    'aria-label',
+    /^Ala, 51(\D|$)/,
+  )
   await page.reload()
-  await expect(tile(page, 'Ala')).toHaveAttribute('aria-label', /^Ala, 51/)
+  await expect(tile(page, 'Ala')).toHaveAttribute(
+    'aria-label',
+    /^Ala, 51(\D|$)/,
+  )
   await expect(page.getByText('Gracze · gra do 300 pkt')).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
@@ -136,11 +154,17 @@ test('a v1 saved game is migrated and shown', async ({ page }) => {
     localStorage.setItem('triominos-licznik-v1', doc)
   }, v1)
   await page.goto('/triominos/')
-  await expect(tile(page, 'Ania')).toHaveAttribute('aria-label', /^Ania, 164/)
-  await expect(tile(page, 'Bartek')).toHaveAttribute('aria-label', /^Bartek, 9/)
+  await expect(tile(page, 'Ania')).toHaveAttribute(
+    'aria-label',
+    /^Ania, 164(\D|$)/,
+  )
+  await expect(tile(page, 'Bartek')).toHaveAttribute(
+    'aria-label',
+    /^Bartek, 9(\D|$)/,
+  )
   await expect(tile(page, 'Celina')).toHaveAttribute(
     'aria-label',
-    /^Celina, −25/,
+    /^Celina, −25(\D|$)/,
   )
   await expect(page.getByText('Gracze · gra do 400 pkt')).toBeVisible()
 })
@@ -169,5 +193,34 @@ test.describe('dark mode', () => {
       'getComputedStyle(document.body).backgroundColor',
     )
     expect(bg).toBe('rgb(11, 16, 34)')
+  })
+})
+
+test.describe('with motion on', () => {
+  test.use({ reducedMotion: 'no-preference' })
+
+  test('undo right after two quick saves settles on the stored score', async ({
+    page,
+    hasTouch,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop' || hasTouch, 'desktop only')
+    await open(page)
+    await newGame(page, ['Ala', 'Ola'])
+    await saveMove(page, 15)
+    await saveMove(page, 10)
+    // Both counters are still counting; undo Ola's save at once.
+    await page.getByRole('button', { name: 'Cofnij' }).click()
+    const counter = (name: string) => tile(page, name).locator('.sc')
+    await expect(tile(page, 'Ola')).toHaveAttribute(
+      'aria-label',
+      /^Ola, 0(\D|$)/,
+    )
+    // The visible text, not only the stored value, ends on the stored score.
+    await expect(counter('Ola')).toHaveText('0')
+    await expect(counter('Ala')).toHaveText('15')
+    await expect(tile(page, 'Ala')).toHaveAttribute(
+      'aria-label',
+      /^Ala, 15(\D|$)/,
+    )
   })
 })
