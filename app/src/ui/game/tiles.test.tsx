@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { GameProvider } from '../../app/GameProvider'
 import { SettingsProvider } from '../../app/SettingsProvider'
 import { useGame } from '../../app/useGame'
@@ -117,7 +117,7 @@ it('counts to the new score with a pop and settles on it', async () => {
   const el = counter(/Ala/)
   expect(el).toHaveAttribute('data-value', '15')
   expect(el).toHaveClass('up')
-  expect(screen.getByText('+15')).toBeInTheDocument()
+  expect(within(tile(/Ala/)).getByText('+15')).toBeInTheDocument()
   await advance(300)
   const mid = Number(el.textContent)
   expect(mid).toBeGreaterThan(0)
@@ -148,7 +148,7 @@ it('settles on the lower score after undo', async () => {
   const el = counter(/Ala/)
   expect(el).toHaveAttribute('data-value', '10')
   expect(el).toHaveClass('dn')
-  expect(screen.getByText('−15')).toBeInTheDocument()
+  expect(within(tile(/Ala/)).getByText('−15')).toBeInTheDocument()
   await advance(3000)
   expect(el).toHaveTextContent('10')
 })

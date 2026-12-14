@@ -1,0 +1,131 @@
+.game-layout {
+  display: grid;
+  gap: 16px;
+  /* Room for the fixed dock above the tab bar. */
+  padding-bottom: 110px;
+}
+.turn {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+  touch-action: pan-y;
+}
+.turn-heading {
+  margin: 0 4px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.turn-empty {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--ink2);
+}
+.turn .pos {
+  color: var(--ink);
+}
+/* Negative amounts: red-ink on a light card, a lighter red on a dark one. */
+.turn .neg,
+.dock .neg {
+  color: light-dark(var(--red-ink), #ff8a96);
+}
+.sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 8px;
+  padding: 10px;
+}
+.sum {
+  min-height: 52px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink2) 14%, transparent);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.sum.none {
+  grid-column: 1 / -1;
+  font-size: 18px;
+}
+.sum[aria-pressed='true'] {
+  color: #fff;
+  background: var(--sky-ink);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--sky-ink), #000 28%);
+}
+.sum:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.turn .line,
+.turn .totrow {
+  justify-content: space-between;
+  font-weight: 600;
+}
+.turn .line b,
+.turn .totrow b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.turn .totrow {
+  font-weight: 800;
+}
+
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(520px, calc(100% - 32px));
+  padding: 8px 8px 8px 20px;
+  border-radius: 36px;
+  background: var(--card);
+  box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--ink2), #000 28%);
+}
+.dock-total {
+  display: grid;
+  line-height: 1.1;
+}
+.dock-total small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink2);
+}
+.dock-total b {
+  font-size: 28px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.dock-save {
+  min-width: 160px;
+  min-height: 52px;
+  font-size: 20px;
+}
+
+@media (min-width: 1024px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+  }
+  .game-layout .turn {
+    margin-top: 0;
+  }
+}
+/* A discrete press offset needs its own override. */
+@media (prefers-reduced-motion: reduce) {
+  .sum[aria-pressed='true'] {
+    transition: none;
+  }
+}
+[data-reduce-motion] .sum {
+  transition: none;
+}

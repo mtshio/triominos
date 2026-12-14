@@ -5,6 +5,7 @@ import type { Tab } from '../state/types'
 import { Button } from '../ui/kit/Button'
 import { GameView } from '../ui/game/GameView'
 import { Sheet } from '../ui/kit/Sheet'
+import { useSaveMove } from '../ui/game/useSaveMove'
 import './shell.css'
 import { useGame } from './useGame'
 
@@ -39,6 +40,27 @@ const TABS: Tab[] = ['game', 'rank', 'history', 'settings']
 export default function App() {
   const { state, dispatch, canUndo } = useGame()
   const { game, ui } = state.app
+  const { canSave, save } = useSaveMove()
+
+  useEffect(() => {
+    if (!canSave) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat) return
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+      const el = e.target
+      if (
+        el instanceof HTMLElement &&
+        (el.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(el.tagName))
+      ) {
+        return
+      }
+      e.preventDefault()
+      save()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [canSave, save])
 
   useEffect(() => {
     window.scrollTo(0, 0)
