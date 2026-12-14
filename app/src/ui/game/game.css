@@ -42,6 +42,13 @@
   box-shadow: 0 calc(var(--shadow-depth) - var(--press-depth)) 0
     color-mix(in srgb, var(--c), #000 28%);
 }
+.tile.cur:active {
+  box-shadow:
+    0 0 0 5px #fff,
+    0 0 0 9px var(--c),
+    0 calc(var(--shadow-depth) - var(--press-depth)) 0 9px
+      color-mix(in srgb, var(--c), #000 28%);
+}
 .tile:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 6px;
@@ -87,14 +94,15 @@
   font-variant-numeric: tabular-nums;
   transform-origin: left center;
 }
-/* Highlights sit outside the digits so text stays white on the tile. */
-.sc.up {
-  border-radius: 14px;
-  box-shadow: 0 0 22px 6px var(--gold);
-}
+/* A ring round the score box: no colour ever sits behind any text. */
+.sc.up,
 .sc.dn {
   border-radius: 14px;
-  box-shadow: 0 0 22px 6px var(--red);
+  outline: 4px solid var(--gold);
+  outline-offset: 2px;
+}
+.sc.dn {
+  outline-color: var(--red);
 }
 .sc.bump {
   animation: bump 0.4s cubic-bezier(0.2, 1.9, 0.4, 1);
@@ -205,5 +213,12 @@
   }
   .tile:active {
     translate: none;
+    box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--c), #000 28%);
+  }
+  .tile.cur:active {
+    box-shadow:
+      0 0 0 5px #fff,
+      0 0 0 9px var(--c),
+      0 var(--shadow-depth) 0 9px color-mix(in srgb, var(--c), #000 28%);
   }
 }

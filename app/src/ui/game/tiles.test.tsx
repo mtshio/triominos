@@ -81,14 +81,25 @@ async function advance(ms: number) {
 
 const save = () => fireEvent.click(screen.getByTestId('save'))
 
-function reduceMotion() {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('reduce'),
-    media: query,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }))
+/** A matchMedia stub whose `reduce` query can flip and notify listeners. */
+function stubReduceMotion(initial: boolean) {
+  let matches = initial
+  const listeners = new Set<() => void>()
+  const mq = {
+    get matches() {
+      return matches
+    },
+    media: '',
+    addEventListener: (_: string, l: () => void) => listeners.add(l),
+    removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+  }
+  vi.stubGlobal('matchMedia', () => mq)
+  return (next: boolean) => {
+    matches = next
+    act(() => listeners.forEach((l) => l()))
+  }
 }
+const reduceMotion = () => stubReduceMotion(true)
 
 it('shows the saved score at once on first render', () => {
   mount(withMoves(['Ala', 'Ola'], [12]))
@@ -240,14 +251,13 @@ it('marks the leader in the accessible name', () => {
   )
 })
 
-it('clears highlights when only reduced motion flips after a count', async () => {
+it('clears highlights when only reduced motion flips mid-highlight', async () => {
+  const flip = stubReduceMotion(false)
   mount(play(startedGame(['Ala', 'Ola'])))
   save()
-  await advance(2000) // count done, highlight timers still pending
-  reduceMotion()
-  act(() => {
-    window.dispatchEvent(new Event('change'))
-  })
+  await advance(950) // count done (880 ms), bump/highlight timers pending
+  expect(counter(/Ala/)).toHaveClass('up')
+  flip(true)
   await advance(2000)
   expect(counter(/Ala/)).not.toHaveClass('up')
   expect(counter(/Ala/)).not.toHaveClass('bump')
