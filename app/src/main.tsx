@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './app/App.tsx'
 import { GameProvider } from './app/GameProvider.tsx'
+import { SettingsProvider } from './app/SettingsProvider.tsx'
 import { createMemoryStorage } from './storage/memoryStorage.ts'
 import './styles/fonts.css'
 import './styles/tokens.css'
@@ -16,10 +17,14 @@ function getStorage(): Storage {
   }
 }
 
+const storage = getStorage()
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <GameProvider storage={getStorage()}>
-      <App />
-    </GameProvider>
+    <SettingsProvider storage={storage}>
+      <GameProvider storage={storage}>
+        <App />
+      </GameProvider>
+    </SettingsProvider>
   </StrictMode>,
 )
