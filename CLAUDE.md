@@ -42,4 +42,4 @@ Run from `app/`:
 - `npm run lint`: ESLint
 - `npm run format`: Prettier check
 - `npm test`: Vitest unit tests
-- `npm run e2e`: Playwright (added in Task 2)
+- `npm run e2e`: Playwright smoke test (builds and previews the app). Locally run `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`; CI installs Chromium itself
