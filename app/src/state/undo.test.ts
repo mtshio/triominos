@@ -38,8 +38,9 @@ describe('undo', () => {
   })
 
   it('undo closes any sheet', () => {
-    const s = run(started(), ...save(5), { type: 'openNewGame' })
-    expect(s.app.ui.sheet).toBe('setup')
+    const s = run(started(), ...save(5), { type: 'openEndRound' })
+    expect(s.app.ui.sheet).toBe('endRound')
+    expect(s.app.ui.endRound).not.toBeNull()
     const undone = run(s, { type: 'undo' })
     expect(undone.app.ui.sheet).toBeNull()
     expect(undone.app.ui.endRound).toBeNull()

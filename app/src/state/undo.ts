@@ -8,10 +8,11 @@ export const UNDO_LIMIT = 60
 /** `past` holds game snapshots, newest last. */
 export type UndoableState = { app: AppState; past: GameState[] }
 
-/** Actions that push a snapshot of the game they replace (Task 3 adds saveEndRound). */
+/** Actions that push a snapshot of the game they replace. */
 function pushesSnapshot(action: Action, before: AppState): boolean {
   switch (action.type) {
     case 'saveMove':
+    case 'saveEndRound':
       return true
     case 'startGame':
       return before.game !== null

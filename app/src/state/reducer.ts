@@ -1,6 +1,11 @@
-import { scoreTurn, updateLimitReached } from '../rules'
+import { nextStarter, scoreTurn, updateLimitReached } from '../rules'
 import { emptyDraft } from './initial'
-import { draftTurn, scores } from './selectors'
+import {
+  draftTurn,
+  endRoundPreview,
+  roundEndFromForm,
+  scores,
+} from './selectors'
 import type { Action } from './actions'
 import type { AppState, GameState, HistoryEntry, SetupForm } from './types'
 
@@ -59,6 +64,56 @@ function saveMove(state: AppState): AppState {
   })
 }
 
+function saveEndRound(state: AppState): AppState {
+  const { game } = state
+  const form = state.ui.endRound
+  if (!game || !form) return state
+  const end = roundEndFromForm(game, form)
+  const delta = endRoundPreview(game, form)
+  if (!end || !delta) return state
+  const entries: HistoryEntry[] =
+    end.kind === 'wentOut'
+      ? [
+          {
+            kind: 'wentOut',
+            round: game.round,
+            playerId: end.playerId,
+            points: delta[end.playerId],
+            opponentsRacks: Object.values(end.racks).reduce<number>(
+              (sum, rack) => sum + (rack ?? 0),
+              0,
+            ),
+          },
+        ]
+      : game.players.map((p) => ({
+          kind: 'blocked',
+          round: game.round,
+          playerId: p.id,
+          points: delta[p.id],
+          rack: end.racks[p.id] ?? 0,
+        }))
+  const next: GameState = { ...game, history: [...game.history, ...entries] }
+  const reached = updateLimitReached(
+    game.limitReachedThisRound,
+    scores(next),
+    game.limit,
+  )
+  return {
+    game: {
+      ...next,
+      currentPlayerId: nextStarter(end, game.currentPlayerId),
+      round: game.round + 1,
+      draft: emptyDraft(),
+      limitReachedThisRound: false,
+    },
+    ui: {
+      ...state.ui,
+      endRound: null,
+      sheet: reached ? 'gameOver' : null,
+    },
+  }
+}
+
 export function appReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'openNewGame': {
@@ -76,7 +131,10 @@ export function appReducer(state: AppState, action: Action): AppState {
             starter: 0,
           }
         : state.ui.setup
-      return { ...state, ui: { ...state.ui, sheet: 'setup', setup } }
+      return {
+        ...state,
+        ui: { ...state.ui, sheet: 'setup', setup, endRound: null },
+      }
     }
     case 'closeSheet':
       // §4.1: the setup sheet cannot be dismissed without a game.
@@ -165,6 +223,47 @@ export function appReducer(state: AppState, action: Action): AppState {
     }
     case 'saveMove':
       return saveMove(state)
+    case 'openEndRound':
+      if (!state.game) return state
+      return {
+        ...state,
+        ui: {
+          ...state.ui,
+          sheet: 'endRound',
+          endRound: { mode: null, racks: {} },
+        },
+      }
+    case 'endRoundMode': {
+      const { game } = state
+      const form = state.ui.endRound
+      if (!game || !form) return state
+      if (
+        action.mode !== 'blocked' &&
+        !game.players.some((p) => p.id === action.mode)
+      ) {
+        return state
+      }
+      return {
+        ...state,
+        ui: { ...state.ui, endRound: { ...form, mode: action.mode } },
+      }
+    }
+    case 'endRoundRack': {
+      const form = state.ui.endRound
+      if (!state.game || !form) return state
+      return {
+        ...state,
+        ui: {
+          ...state.ui,
+          endRound: {
+            ...form,
+            racks: { ...form.racks, [action.playerId]: action.value },
+          },
+        },
+      }
+    }
+    case 'saveEndRound':
+      return saveEndRound(state)
     case 'undo':
       // Handled by withUndo; the plain reducer has no history of games.
       return state

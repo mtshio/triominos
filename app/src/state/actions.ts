@@ -16,4 +16,8 @@ export type Action =
   | { type: 'selectDrawn'; drawn: Drawn }
   | { type: 'setCurrentPlayer'; playerId: PlayerId }
   | { type: 'saveMove' }
+  | { type: 'openEndRound' }
+  | { type: 'endRoundMode'; mode: PlayerId | 'blocked' }
+  | { type: 'endRoundRack'; playerId: PlayerId; value: string }
+  | { type: 'saveEndRound' }
   | { type: 'undo' }

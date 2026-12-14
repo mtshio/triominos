@@ -1,5 +1,14 @@
-import { scoreTurn, type PlayerId, type Turn, type TurnScore } from '../rules'
-import type { GameState, Player, TurnDraft } from './types'
+import {
+  scoreRoundEnd,
+  scoreTurn,
+  winners,
+  type PlayerId,
+  type Racks,
+  type RoundEnd,
+  type Turn,
+  type TurnScore,
+} from '../rules'
+import type { EndRoundForm, GameState, Player, TurnDraft } from './types'
 
 /** Scores are derived from history; every player is present. */
 export function scores(game: GameState): Record<PlayerId, number> {
@@ -33,4 +42,58 @@ export function draftTurn(draft: TurnDraft): Turn | null {
 export function draftScore(draft: TurnDraft): TurnScore | null {
   const turn = draftTurn(draft)
   return turn ? scoreTurn(turn) : null
+}
+
+/** Empty/undefined is 0; non-negative integer text is a number; else null. */
+export function parseRack(value: string | undefined): number | null {
+  const text = (value ?? '').trim()
+  if (text === '') return 0
+  return /^\d+$/.test(text) ? Number(text) : null
+}
+
+/**
+ * The round end described by the form, or null while the mode is unset or
+ * unknown, or a relevant rack is invalid. The racks of the player who went
+ * out are irrelevant and left out.
+ */
+export function roundEndFromForm(
+  game: GameState,
+  form: EndRoundForm,
+): RoundEnd | null {
+  const { mode } = form
+  if (mode === null) return null
+  if (mode !== 'blocked' && !game.players.some((p) => p.id === mode)) {
+    return null
+  }
+  const racks: Racks = {}
+  for (const p of game.players) {
+    if (p.id === mode) continue
+    const rack = parseRack(form.racks[p.id])
+    if (rack === null) return null
+    racks[p.id] = rack
+  }
+  return mode === 'blocked'
+    ? { kind: 'blocked', racks }
+    : { kind: 'wentOut', playerId: mode, racks }
+}
+
+/** Score deltas for the round end being entered, or null while incomplete. */
+export function endRoundPreview(
+  game: GameState,
+  form: EndRoundForm,
+): Record<PlayerId, number> | null {
+  const end = roundEndFromForm(game, form)
+  if (!end) return null
+  return scoreRoundEnd(
+    end,
+    game.players.map((p) => p.id),
+  )
+}
+
+/** R6.7: tied players in turn order. */
+export function gameWinners(game: GameState): PlayerId[] {
+  return winners(
+    scores(game),
+    game.players.map((p) => p.id),
+  )
 }
