@@ -1,3 +1,107 @@
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { pl } from '../i18n/pl'
+import type { Tab } from '../state/types'
+import { Button } from '../ui/kit/Button'
+import { Sheet } from '../ui/kit/Sheet'
+import './shell.css'
+import { useGame } from './useGame'
+
+const TAB_ICONS: Record<Tab, ReactNode> = {
+  game: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 3 21.5 19.5H2.5Z" />
+      <path d="M12 9.5v.01M8.5 15.5v.01M15.5 15.5v.01" strokeWidth="2.6" />
+    </svg>
+  ),
+  rank: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 20V13M10 20V6M16 20v-9M22 20H2" />
+    </svg>
+  ),
+  history: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  ),
+  settings: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" />
+      <circle cx="16" cy="7" r="2.2" />
+      <circle cx="8" cy="17" r="2.2" />
+    </svg>
+  ),
+}
+const TABS: Tab[] = ['game', 'rank', 'history', 'settings']
+
 export default function App() {
-  return <h1>Triominos</h1>
+  const { state, dispatch, canUndo } = useGame()
+  const { game, ui } = state.app
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [ui.tab])
+
+  const close = game ? () => dispatch({ type: 'closeSheet' }) : undefined
+  const cancel = close && <Button onClick={close}>{pl.shell.cancel}</Button>
+
+  return (
+    <div className="shell app-frame">
+      <header className="shell-bar">
+        <div>
+          <Button onClick={() => dispatch({ type: 'openNewGame' })}>
+            {pl.shell.newGame}
+          </Button>
+        </div>
+        <div className="shell-bar-mid">
+          {game ? pl.shell.round(game.round) : ''}
+        </div>
+        <div className="shell-bar-right">
+          <Button
+            disabled={!canUndo}
+            onClick={() => dispatch({ type: 'undo' })}
+          >
+            {pl.shell.undo}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!game}
+            onClick={() => dispatch({ type: 'openEndRound' })}
+          >
+            {pl.shell.endRound}
+          </Button>
+        </div>
+      </header>
+      <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
+      <main className="shell-main" data-view={ui.tab} />
+      <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
+        {TABS.map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            className="shell-tab"
+            aria-current={ui.tab === tab ? 'page' : undefined}
+            onClick={() => dispatch({ type: 'switchTab', tab })}
+          >
+            {TAB_ICONS[tab]}
+            {pl.shell.tabs[tab]}
+          </button>
+        ))}
+      </nav>
+      {ui.sheet === 'setup' && (
+        <Sheet title={pl.setup.title} left={cancel} onClose={close} />
+      )}
+      {ui.sheet === 'endRound' && game && (
+        <Sheet
+          title={pl.endRound.title(game.round)}
+          left={cancel}
+          onClose={close}
+        />
+      )}
+      {ui.sheet === 'gameOver' && (
+        <Sheet title={pl.gameOver.title} left={cancel} onClose={close} />
+      )}
+    </div>
+  )
 }

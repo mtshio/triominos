@@ -1,9 +1,59 @@
-import { render, screen } from '@testing-library/react'
-import App from './App.tsx'
+import { fireEvent, screen } from '@testing-library/react'
+import { renderApp } from '../test/renderApp'
+import { play, startedGame } from '../test/play'
+
+const running = () => play(startedGame(['Ala', 'Ola']))
 
 it('renders the app title', () => {
-  render(<App />)
+  renderApp(running())
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
     'Triominos',
   )
+})
+
+it('opens the setup sheet when there is no game', () => {
+  renderApp()
+  expect(screen.getByRole('dialog', { name: 'Nowa gra' })).toBeVisible()
+})
+
+it('switches tabs and titles', () => {
+  renderApp(running())
+  fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ranking')
+  expect(screen.getByRole('button', { name: 'Ranking' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  expect(screen.getByRole('button', { name: 'Gra' })).not.toHaveAttribute(
+    'aria-current',
+  )
+})
+
+it('shows the round and disables undo until something can be undone', () => {
+  renderApp(running())
+  expect(screen.getByText('Runda 1')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Cofnij' })).toBeDisabled()
+})
+
+it('disables ending the round without a game', () => {
+  renderApp()
+  expect(screen.getByRole('button', { name: 'Koniec rundy' })).toBeDisabled()
+})
+
+it('closes a sheet on Escape and backdrop click only when a game exists', () => {
+  renderApp()
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(screen.getByRole('dialog')).toBeVisible()
+  fireEvent.click(screen.getByRole('dialog').parentElement!)
+  expect(screen.getByRole('dialog')).toBeVisible()
+})
+
+it('closes the new game sheet when a game exists', () => {
+  renderApp(running())
+  fireEvent.click(screen.getByRole('button', { name: 'Nowa gra' }))
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+  expect(screen.queryByRole('dialog')).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'Nowa gra' }))
+  fireEvent.click(screen.getByRole('dialog').parentElement!)
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
