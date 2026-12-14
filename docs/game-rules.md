@@ -249,10 +249,15 @@ A round ends in one of two ways.
   penalties later take them below the limit, it is still the last round.
 - **Decision R6.4** Goliath says "exceeds 400". We treat **reaching** it
   (≥ 400) as the trigger, as most other rule sets do.
-- **Decision R6.5** The app checks the limit only when a round ends, which
-  gives the same result as R6.2 (the round is always finished).
-- **Decision R6.6** Players may choose another limit (200, 300, 500) or none.
-  With no limit, the game ends when the players decide.
+- **R6.5** The limit counts as reached if **any** player's score is at or
+  above it at **any** point during the round: after any move, or after the
+  round-end scoring. The game ends when that round ends, even if every score
+  has dropped below the limit by then (R6.3). The app remembers that the
+  limit was reached in the current round; it does not only look at the
+  scores after the round.
+- **Decision R6.6** The limit is chosen when a game starts: 400 by default,
+  or 200, 300, 500, or no limit. With no limit, the game ends when the
+  players decide. The rules use whatever limit the game was started with.
 - **Decision R6.7** On a tie for the highest final score, the tied players
   share the win.
 
@@ -272,7 +277,7 @@ Each answer cites the rule it follows from.
 | E6 | A tile forms a bridge and a hexagon at once. | Only the higher bonus: +50 (R4.3). |
 | E7 | The last tile of a player closes a hexagon. | Move: sum + 50. Then round end: +25 + opponents' racks (R5.1–R5.2). |
 | E8 | A score goes below zero. | Allowed. Scores can be negative. |
-| E9 | A player passes 400, then loses points in the same round. | Still the last round (R6.3). |
+| E9 | A player passes 400, then loses points in the same round and ends it below 400. | Still the last round; the game ends when it does (R6.3, R6.5). |
 | E10 | Two players pass 400 in the same round. | Finish the round. The highest total wins (R6.2). |
 | E11 | Equal highest score at the end. | Shared win (R6.7). |
 | E12 | Blocked round, one player has an empty rack (0). | They subtract 0 (R5.6). |

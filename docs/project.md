@@ -160,6 +160,12 @@ by accident into new code, and so they are not "fixed" silently.
 
 The rebuild keeps today's behaviour for these and fixes them in phase 6.
 
+One more difference is **fixed in the rebuild itself** (user's decision):
+
+| Difference | Rule | Today | Rebuild |
+|------------|------|-------|---------|
+| Limit reached mid-round, then lost again | R6.5, E9 | Checks scores only after the round, so play goes on | The round in which anyone reached the limit is the last one |
+
 ## 5. Approaches considered
 
 | Approach | For | Against | Verdict |
@@ -231,6 +237,9 @@ undo trivial.
 - Actions mirror what the user does: `selectSum`, `selectBonus`,
   `selectDrawn`, `saveMove`, `setCurrentPlayer`, `openEndRound`,
   `saveEndRound`, `startGame`, `undo`, `switchTab`, …
+- `limitReachedThisRound`: set when any score reaches the limit during the
+  round (R6.5); cleared when a new round starts. Checked when the round
+  ends to decide game over.
 - Undo: a stack of previous states, capped at 60, saved with the game.
 - History entries are structured (tile sum, bonus, drawn, points, kind,
   round, player id); display text is built at render time.
@@ -246,6 +255,8 @@ undo trivial.
     entries saved after the migration use ids and stay separate;
   - entries without structured fields are parsed from their text, as the
     current app's stats code does;
+  - `limitReachedThisRound` is worked out by replaying the current round's
+    history entries from the scores at its start;
   - the undo stack is migrated entry by entry; entries that fail to migrate
     are dropped (undo is not critical; the game is).
 - The old key is **kept, not deleted**, so the previous version still works
