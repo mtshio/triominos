@@ -59,7 +59,8 @@ what it does**, so future features can be added safely.
 ## 3. Constraints
 
 - **Hosting:** GitHub Pages, at the same address as today
-  (`https://mtshio.github.io/triominos/`). The installed home-screen app and
+  (`https://mtshio.github.io/triominos/`), today served from the `gh-pages`
+  branch. The installed home-screen app and
   its `localStorage` are tied to that origin and path; moving it would strand
   saved games.
 - **Storage:** browser `localStorage` only. Existing keys:
@@ -304,7 +305,7 @@ the rebuild keeps Polish and makes translation cheap.)
 - Vite `base` is `/triominos/`.
 - **Needs the user once:** in the repo settings, change *Pages → Source* to
   "GitHub Actions" when the new app goes live (phase 5). Until then Pages
-  keeps serving the current file from `main`.
+  keeps serving the current file from the `gh-pages` branch.
 
 ## 7. Testing
 
@@ -341,7 +342,7 @@ lives in `app/`.
 ## 9. Rollback
 
 If the new version misbehaves after phase 5: switch Pages back to serving
-the old files (kept in git history), which still read
+the `gh-pages` branch (the old files, also kept in git history), which still read
 `triominos-licznik-v1`. Games saved only by the new version would not carry
 back; acceptable for home use.
 
