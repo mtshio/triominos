@@ -1,0 +1,32 @@
+# Triominos score keeper
+
+A PWA that keeps score for the Triominos tile game (2–4 players), used at
+home, mainly on an iPad.
+
+## Language
+
+Everything in the repo is in English: code, comments, docs, commit messages.
+The app's UI copy is currently Polish.
+
+## Game rules
+
+`docs/game-rules.md` is the single source of truth for the rules and scoring.
+
+- Read it before touching any scoring or game-flow logic.
+- Do not use rules from memory or other editions (e.g. Pressman's
+  first-move bonus): the app follows Goliath's official rules plus the
+  decisions recorded in that file.
+- Cite rule IDs (`R3.10`, `E5`, …) in code comments and tests that implement
+  them. Use the glossary's terms for names.
+- If a change needs a new or different rule, update `docs/game-rules.md`
+  first, in the same commit, and ask the user before changing a rule.
+
+## Current state
+
+Single-file app: `index.html` (markup, styles and script), `sw.js` (offline
+cache), `manifest.webmanifest`, icons. No build step. State is kept in
+`localStorage` (`triominos-licznik-v1`, `triominos-wake`). Hosted on GitHub
+Pages.
+
+A rewrite to React + Vite + TypeScript (still a PWA) is planned; keep saved
+games working across it.
