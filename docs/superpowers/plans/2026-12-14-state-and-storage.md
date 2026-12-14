@@ -53,7 +53,7 @@ app/src/storage/
 app/src/app/
   GameProvider.tsx    context, useGame() hook
   GameProvider.test.tsx
-scripts/
+app/scripts/
   capture-v1-fixtures.mjs   drives the current app (repo root) and dumps localStorage (Task 5)
 ```
 
