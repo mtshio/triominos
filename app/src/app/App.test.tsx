@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import { renderApp } from '../test/renderApp'
 import { play, startedGame } from '../test/play'
 
@@ -70,4 +71,46 @@ it('enables undo after a saved move and disables it again after undoing', () => 
   expect(undo).toBeEnabled()
   fireEvent.click(undo)
   expect(undo).toBeDisabled()
+})
+
+describe('modal sheet', () => {
+  const shellParts = (container: HTMLElement) => [
+    container.querySelector('.shell-bar')!,
+    container.querySelector('main')!,
+    container.querySelector('nav')!,
+  ]
+
+  it('makes the page behind it inert, and only while it is open', () => {
+    const { container } = renderApp(running())
+    for (const el of shellParts(container))
+      expect(el).not.toHaveAttribute('inert')
+    fireEvent.click(screen.getByRole('button', { name: 'Nowa gra' }))
+    for (const el of shellParts(container)) expect(el).toHaveAttribute('inert')
+    // The dock lives in <main>; the sheet itself is outside the inert parts.
+    expect(
+      screen.getByRole('button', { name: /Zapisz ruch/ }).closest('[inert]'),
+    ).not.toBeNull()
+    expect(screen.getByRole('dialog').closest('[inert]')).toBeNull()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    for (const el of shellParts(container))
+      expect(el).not.toHaveAttribute('inert')
+  })
+
+  it('moves focus into the sheet and Escape still closes it', () => {
+    renderApp(running())
+    fireEvent.click(screen.getByRole('button', { name: 'Nowa gra' }))
+    expect(screen.getByRole('dialog')).toHaveFocus()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('returns focus to the opener on close', () => {
+    renderApp(running())
+    const opener = screen.getByRole('button', { name: 'Nowa gra' })
+    opener.focus()
+    fireEvent.click(opener)
+    expect(opener).not.toHaveFocus()
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+    expect(opener).toHaveFocus()
+  })
 })

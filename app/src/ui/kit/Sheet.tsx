@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import './kit.css'
 
@@ -13,9 +13,15 @@ export function Sheet(props: {
   const { title, left, right, onClose, wide, children } = props
   const titleId = useId()
   const dialog = useRef<HTMLDivElement>(null)
+  // Read during the first render: the page behind goes inert in the same
+  // commit, and a browser may move focus off the opener before effects run.
+  const [opener] = useState(() => document.activeElement)
   useEffect(() => {
     dialog.current?.focus()
-  }, [])
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [opener])
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape' && onClose) {
       e.stopPropagation()

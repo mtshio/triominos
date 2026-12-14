@@ -49,6 +49,8 @@ export default function App() {
   const { state, dispatch, canUndo } = useGame()
   const { game, ui } = state.app
   const { canSave, save } = useSaveMove()
+  /** A sheet is modal: the page behind it must not take focus or taps. */
+  const modal = ui.sheet !== null
   // Once, for the whole app: the lock must outlive every tab.
   const wake = useWakeLock()
 
@@ -79,7 +81,7 @@ export default function App() {
   return (
     <WakeLockContext value={wake}>
       <div className="shell app-frame">
-        <header className="shell-bar">
+        <header className="shell-bar" inert={modal}>
           <div>
             <Button onClick={() => dispatch({ type: 'openNewGame' })}>
               {pl.shell.newGame}
@@ -105,13 +107,17 @@ export default function App() {
           </div>
         </header>
         <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
-        <main className="shell-main" data-view={ui.tab}>
+        <main className="shell-main" data-view={ui.tab} inert={modal}>
           {ui.tab === 'game' && <GameView />}
           {ui.tab === 'rank' && <RankView />}
           {ui.tab === 'history' && <HistoryView />}
           {ui.tab === 'settings' && <SettingsView />}
         </main>
-        <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
+        <nav
+          className="shell-tabbar"
+          aria-label={pl.shell.tabsLabel}
+          inert={modal}
+        >
           {TABS.map((tab) => (
             <button
               key={tab}
