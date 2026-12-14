@@ -65,7 +65,55 @@ describe('SettingsProvider', () => {
   })
 })
 
+describe('SettingsProvider update', () => {
+  it('applies two updates in the same tick', () => {
+    const storage = createMemoryStorage()
+    const { result } = renderHook(() => useSettings(), {
+      wrapper: wrapperFor(storage),
+    })
+    act(() => {
+      result.current.update({ sound: false })
+      result.current.update({ volume: 0.2 })
+    })
+    expect(result.current.settings).toMatchObject({ sound: false, volume: 0.2 })
+    expect(loadSettings(storage)).toMatchObject({ sound: false, volume: 0.2 })
+  })
+})
+
 describe('useReducedMotion', () => {
+  it('works without matchMedia and keeps the attribute while one reader unmounts', () => {
+    vi.stubGlobal('matchMedia', undefined)
+    const storage = createMemoryStorage()
+    function Reader() {
+      useReducedMotion()
+      return null
+    }
+    function Toggle(props: { second: boolean }) {
+      const { update } = useSettings()
+      return (
+        <>
+          <button onClick={() => update({ reduceMotion: true })}>on</button>
+          <Reader />
+          {props.second ? <Reader /> : null}
+        </>
+      )
+    }
+    const ui = (second: boolean) => (
+      <SettingsProvider storage={storage}>
+        <Toggle second={second} />
+      </SettingsProvider>
+    )
+    const { rerender } = render(ui(true))
+    fireEvent.click(screen.getByRole('button', { name: 'on' }))
+    expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(
+      true,
+    )
+    rerender(ui(false))
+    expect(document.documentElement.hasAttribute('data-reduce-motion')).toBe(
+      true,
+    )
+  })
+
   it('follows the setting and the media query', () => {
     const setSystem = stubMatchMedia(false)
     const { result } = renderHook(
@@ -111,6 +159,35 @@ describe('useWakeLock', () => {
     expect(storage.getItem(WAKE_KEY)).toBe('1')
     act(() => result.current.setWanted(false))
     expect(storage.getItem(WAKE_KEY)).toBe('0')
+  })
+
+  it('releases a request that resolves after unwanted or unmount', async () => {
+    const release = vi.fn(() => Promise.resolve())
+    const resolvers: Array<() => void> = []
+    const request = vi.fn(
+      () =>
+        new Promise((resolve) => {
+          resolvers.push(() => resolve({ release, addEventListener: () => {} }))
+        }),
+    )
+    Object.defineProperty(navigator, 'wakeLock', {
+      value: { request },
+      configurable: true,
+    })
+    const { result, unmount } = renderHook(() => useWakeLock(), {
+      wrapper: wrapperFor(createMemoryStorage()),
+    })
+    expect(request).toHaveBeenCalledTimes(1)
+    act(() => result.current.setWanted(false))
+    await act(async () => resolvers[0]())
+    expect(release).toHaveBeenCalledTimes(1)
+    expect(result.current.active).toBe(false)
+
+    act(() => result.current.setWanted(true))
+    expect(request).toHaveBeenCalledTimes(2)
+    unmount()
+    await act(async () => resolvers[1]())
+    expect(release).toHaveBeenCalledTimes(2)
   })
 
   it('requests the lock when wanted and releases it when not wanted', async () => {

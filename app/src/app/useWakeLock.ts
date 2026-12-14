@@ -57,6 +57,8 @@ export function useWakeLock(): {
   const active = useSyncExternalStore(store.subscribe, store.get, () => false)
   const sentinel = useRef<Sentinel | null>(null)
   const pending = useRef(false)
+  /** Bumped whenever the effect is torn down; stale requests release. */
+  const generation = useRef(0)
 
   const lock = useCallback(async () => {
     if (
@@ -67,8 +69,13 @@ export function useWakeLock(): {
     )
       return
     pending.current = true
+    const gen = generation.current
     try {
       const s = await (navigator as WakeNavigator).wakeLock!.request('screen')
+      if (generation.current !== gen) {
+        void s.release().catch(() => {})
+        return
+      }
       sentinel.current = s
       s.addEventListener('release', () => {
         if (sentinel.current === s) {
@@ -80,7 +87,7 @@ export function useWakeLock(): {
     } catch {
       sentinel.current = null
     } finally {
-      pending.current = false
+      if (generation.current === gen) pending.current = false
     }
   }, [supported, store])
 
@@ -98,6 +105,8 @@ export function useWakeLock(): {
     return () => {
       document.removeEventListener('visibilitychange', onVisible)
       document.removeEventListener('pointerdown', onPointer, true)
+      generation.current += 1
+      pending.current = false
       const s = sentinel.current
       sentinel.current = null
       store.set(false)
