@@ -204,13 +204,3 @@
     margin-bottom: 8px;
   }
 }
-/* No press movement under the system or the in-app reduced-motion setting.
-   Transitions and animations are already off globally (base.css). */
-@media (prefers-reduced-motion: reduce) {
-  .tile {
-    --press-depth: 0px;
-  }
-}
-[data-reduce-motion] .tile {
-  --press-depth: 0px;
-}

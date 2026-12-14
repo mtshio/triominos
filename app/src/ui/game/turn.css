@@ -135,12 +135,3 @@
     margin-top: 0;
   }
 }
-/* No press movement under the system or the in-app setting. */
-@media (prefers-reduced-motion: reduce) {
-  .sum {
-    --press-depth: 0px;
-  }
-}
-[data-reduce-motion] .sum {
-  --press-depth: 0px;
-}

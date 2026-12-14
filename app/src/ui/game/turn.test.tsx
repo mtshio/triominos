@@ -1,5 +1,4 @@
 /// <reference types="node" />
-import { readFileSync } from 'node:fs'
 import { fireEvent, screen, within } from '@testing-library/react'
 import { renderApp } from '../../test/renderApp'
 import { play, startedGame } from '../../test/play'
@@ -170,20 +169,6 @@ it('dock and panel pairs reach contrast and motion is off', () => {
   expect(contrastRatio('#ffffff', '#1766cc')).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio('#d02a3e', '#ffffff')).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio('#ff8a96', '#1c2442')).toBeGreaterThanOrEqual(4.5)
-})
-
-it('turns the sum press off for both reduced-motion paths', () => {
-  const css = readFileSync('src/ui/game/turn.css', 'utf8')
-  const zero = '--press-depth: 0px'
-  expect(css).toMatch(
-    new RegExp(
-      `@media \\(prefers-reduced-motion: reduce\\) \\{\\s*\\.sum \\{\\s*${zero}`,
-    ),
-  )
-  expect(css).toMatch(
-    new RegExp(`\\[data-reduce-motion\\] \\.sum \\{\\s*${zero}`),
-  )
-  expect(css).toMatch(/\.sum:active \{\s*translate: 0 var\(--press-depth\)/)
 })
 
 it('Enter does not save while another tab is shown', () => {

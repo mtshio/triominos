@@ -36,3 +36,14 @@ button {
   animation: none !important;
   transition: none !important;
 }
+
+/* Pressable controls (kit buttons, tiles, sums) move by --press-depth on
+   :active; no press movement under the system or the in-app setting. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-depth: 0px;
+  }
+}
+:root[data-reduce-motion] {
+  --press-depth: 0px;
+}
