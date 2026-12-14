@@ -109,11 +109,18 @@ draws (3.3), or passes because the pool is empty (3.4).
 
 Valid and invalid matches (old tile `1-3-4` already on the table):
 
-| Fig. | New tile | Where its corners land | Result |
-|------|----------|------------------------|--------|
-| B | `1-2-3` | its 1 on the old 1, its 3 on the old 3 | **valid**, scores 1+2+3 = 6 |
-| D | `1-3-5` | its 3 on the old 1, its 1 on the old 3 (right numbers, crossed corners) | **invalid** |
-| E | `0-3-5` | its 3 on the old 3, its 0 on the old 1 (one corner wrong) | **invalid** |
+![Fig. A, B, C: valid placements](img/rules/fig-a-b-c.png)
+![Fig. D, E: invalid placements](img/rules/fig-d-e.png)
+
+| Fig. | New tile | What happens | Result |
+|------|----------|--------------|--------|
+| A | `1-3-4` | first tile of the round | scores 1+3+4 = 8 |
+| B | `1-2-3` | its 1 meets the old 1, its 3 meets the old 3 | **valid**, scores 1+2+3 = 6 |
+| C | `2-2-3` | next to B: its 2 meets B's 2, its 3 meets B's 3 (and A's 3 at a point) | **valid**, scores 3+2+2 = 7 |
+| D | `1-3-5` | right numbers, but crossed: its 3 meets the old 1 and its 1 meets the old 3 | **invalid** |
+| E | `0-3-5` | shares only the number 3 with the old tile; a side needs two matching corners | **invalid** |
+
+Exact positions of every tile: Appendix A, figures C, F, G, H, I.
 
 ### 3.3 Drawing
 
@@ -158,45 +165,48 @@ Valid and invalid matches (old tile `1-3-4` already on the table):
 
 ### 4.1 Bridge (+40)
 
-- **R4.4** The new tile shares a full side with one tile, and the corner
-  **opposite that side** touches (and matches) another tile at a point. Between
-  them, next to the new tile, a space stays empty: the tile "bridges" a gap.
+- **R4.4** The new tile shares a full side with exactly one tile, and the
+  corner **opposite that side** touches (and matches) another tile only at a
+  point. Between the two, next to the new tile, a space stays empty: the tile
+  "bridges" the gap.
 
-```
- Fig. F (simplified). New tile [▲] = 3-4-4.
+![Fig. F: bridge](img/rules/fig-f.png)
 
-   ▲  ▼  ▲  ▼  ▲          top row: unbroken
-   ▼  ▲  ·  [▲] ▼         bottom row: · = empty space
-
- - Its right side (3–4) matches the ▼ 3-3-4 next to it.
- - The corner opposite that side, bottom-left (4), touches the ▲ 5-5-4
-   at a single point, across the empty space.
- Score 3+4+4+40 = 51.
-```
+In Fig. F the new tile `3-4-4` (shaded) shares its right side (3–4) with
+`3-3-4`. The opposite corner, its bottom-left 4, touches the 4 of `4-5-5` at
+a single point across an empty space. Score 3+4+4+40 = **51**.
+(Appendix A, Fig. F.)
 
 ### 4.2 Hexagon (+50)
 
-- **R4.5** Six tiles placed around one point form a hexagon. All six show the
-  same number at that point. The tile that **closes** the ring (the sixth)
-  scores the bonus.
+- **R4.5** Six tiles around one point form a hexagon. All six show the same
+  number at that point. The tile that **closes** the ring (the sixth) scores
+  the bonus.
 
-```
- Fig. G. Hexagon around the number 1.
+![Fig. G: hexagon](img/rules/fig-g.png)
 
-        ▲ ▼ ▲            The six tiles around the centre all have a 1
-        ▼ ▲ [▼]          at the centre point. The last one, 1-5-5,
-                         closes the ring.  Score 5+5+1+50 = 61.
-```
+In Fig. G six tiles meet at a point showing 1. The new tile `1-5-5` (shaded)
+closes the ring. Score 5+5+1+50 = **61**. (Appendix A, Fig. G.)
 
 ### 4.3 Double and triple hexagon (+60, +70)
 
 - **R4.6** **Double hexagon:** the new tile closes **two** hexagons at once,
-  around two of its own corners (Fig. H: `3-4-5` closes the hexagon around 5
-  and the one around 3).
+  around two of its own corners.
 - **R4.7** **Triple hexagon:** the new tile closes **three** hexagons at once,
-  one around each of its corners (Fig. I: `1-1-3`).
-- **R4.8** Hexagons may share tiles. Closing a hexagon next to an older one is
-  just a hexagon (+50): only rings closed by **this** tile count.
+  one around each of its corners.
+- **R4.8** Hexagons may share tiles. Only rings closed by **this** tile count:
+  closing one hexagon next to an older one is a plain hexagon (+50).
+
+![Fig. H: double hexagon](img/rules/fig-h.png)
+
+In Fig. H the new tile `3-4-5` (shaded, the one pointing down) closes the
+hexagon around 5 and the hexagon around 3. Score 5+3+4+60 = **72**.
+(Appendix A, Fig. H.)
+
+![Fig. I: triple hexagon](img/rules/fig-i.png)
+
+In Fig. I the new tile `1-1-3` (shaded) closes three hexagons, around its 1,
+its other 1 and its 3. Score 1+1+3+70 = **75**. (Appendix A, Fig. I.)
 
 ---
 
@@ -417,3 +427,132 @@ Use these terms in the code, tests and UI copy.
 | round | From dealing the tiles until someone goes out or play is blocked. |
 | game | Rounds played until the limit is reached (R6.2). |
 | limit / target | The score that makes the current round the last (400 by default). |
+
+---
+
+## Appendix A. Rulebook figures as data
+
+The figures above, written out tile by tile so they can be read without the
+pictures and turned into tests. Every figure here was checked by a script:
+all touching corners match, and the hexagon and bridge counts match the
+rulebook's scores.
+
+### A.1 Coordinates
+
+Tiles sit in a triangular grid of rows `r` (top = 0, downwards) and columns
+`c` (left to right). Neighbouring cells in a row alternate between pointing
+up and pointing down:
+
+- **up** (▲) when `r + c` is even, **down** (▼) when `r + c` is odd.
+
+Corner names and the order in which values are listed:
+
+- **up** tile: `[top, bottom-left, bottom-right]`
+- **down** tile: `[top-left, top-right, bottom]`
+
+Which tiles share a side:
+
+- `(r, c)` and `(r, c−1)`, `(r, c+1)`: the cells left and right in the same row;
+- an **up** tile `(r, c)` and the **down** tile `(r+1, c)` below it;
+- a **down** tile `(r, c)` and the **up** tile `(r−1, c)` above it.
+
+Every grid point where corners meet is shared by up to six tiles. A full
+hexagon is six tiles around one point. With the vertex numbering
+
+- **up** `(r, c)`: top `(r, c+1)`, bottom-left `(r+1, c)`, bottom-right `(r+1, c+2)`
+- **down** `(r, c)`: top-left `(r, c)`, top-right `(r, c+2)`, bottom `(r+1, c+1)`
+
+all corners at the same vertex must show the same number (R3.4, R3.5).
+
+### A.2 Figures
+
+`*` marks the tile just placed. Empty cells are not listed.
+
+**Fig. C** (valid placements, score 7)
+
+| Cell | Shape | Corners |
+|------|-------|---------|
+| (0,0) | ▲ | [1, 4, 3] |
+| (0,1) | ▼ | [1, 2, 3] |
+| (0,2) * | ▲ | [2, 3, 2] |
+
+**Fig. F** (bridge, score 3+4+4+40 = 51)
+
+| Cell | Shape | Corners |
+|------|-------|---------|
+| (0,0) | ▲ | [0, 0, 5] |
+| (0,1) | ▼ | [0, 1, 5] |
+| (0,2) | ▲ | [1, 5, 3] |
+| (0,3) | ▼ | [1, 3, 3] |
+| (0,4) | ▲ | [3, 3, 3] |
+| (1,0) | ▼ | [0, 5, 5] |
+| (1,1) | ▲ | [5, 5, 4] |
+| (1,2) | ▼ | *empty* |
+| (1,3) * | ▲ | [3, 4, 4] |
+| (1,4) | ▼ | [3, 3, 4] |
+
+The new tile shares a side only with (1,4). Its bottom-left corner, opposite
+that side, meets (1,1) at a point across the empty (1,2).
+
+**Fig. G** (hexagon, score 5+5+1+50 = 61)
+
+| Cell | Shape | Corners |
+|------|-------|---------|
+| (0,1) | ▼ | [2, 2, 1] |
+| (0,2) | ▲ | [2, 1, 1] |
+| (0,3) | ▼ | [2, 3, 1] |
+| (0,4) | ▲ | [3, 1, 5] |
+| (0,5) | ▼ | [3, 3, 5] |
+| (1,2) | ▼ | [1, 1, 1] |
+| (1,3) | ▲ | [1, 1, 5] |
+| (1,4) * | ▼ | [1, 5, 5] |
+
+Hexagon around vertex (1,4), number 1: cells (0,2) (0,3) (0,4) (1,2) (1,3) (1,4).
+
+**Fig. H** (double hexagon, score 5+3+4+60 = 72)
+
+| Cell | Shape | Corners |
+|------|-------|---------|
+| (0,0) | ▲ | [0, 0, 5] |
+| (0,1) | ▼ | [0, 1, 5] |
+| (0,2) | ▲ | [1, 5, 3] |
+| (0,3) | ▼ | [1, 3, 3] |
+| (0,4) | ▲ | [3, 3, 3] |
+| (1,0) | ▼ | [0, 5, 5] |
+| (1,1) | ▲ | [5, 5, 4] |
+| (1,2) * | ▼ | [5, 3, 4] |
+| (1,3) | ▲ | [3, 4, 4] |
+| (1,4) | ▼ | [3, 3, 4] |
+
+Hexagons closed: around vertex (1,2), number 5: cells (0,0)–(0,2) and
+(1,0)–(1,2); around vertex (1,4), number 3: cells (0,2)–(0,4) and (1,2)–(1,4).
+
+**Fig. I** (triple hexagon, score 1+1+3+70 = 75)
+
+| Cell | Shape | Corners |
+|------|-------|---------|
+| (0,2) | ▲ | [2, 1, 1] |
+| (0,3) | ▼ | [2, 2, 1] |
+| (0,4) | ▲ | [2, 1, 3] |
+| (1,1) | ▲ | [1, 0, 1] |
+| (1,2) | ▼ | [1, 1, 1] |
+| (1,3) * | ▲ | [1, 1, 3] |
+| (1,4) | ▼ | [1, 3, 3] |
+| (1,5) | ▲ | [3, 3, 3] |
+| (2,1) | ▼ | [0, 1, 0] |
+| (2,2) | ▲ | [1, 0, 4] |
+| (2,3) | ▼ | [1, 3, 4] |
+| (2,4) | ▲ | [3, 4, 4] |
+| (2,5) | ▼ | [3, 3, 4] |
+
+Hexagons closed, one around each corner of the new tile:
+around vertex (1,4), number 1: cells (0,2)–(0,4) and (1,2)–(1,4);
+around vertex (2,3), number 1: cells (1,1)–(1,3) and (2,1)–(2,3);
+around vertex (2,5), number 3: cells (1,3)–(1,5) and (2,3)–(2,5).
+
+### A.3 Figure images
+
+The images in `docs/img/rules/` are cropped from Goliath's *Triominos
+Original* instruction sheet and are © Goliath. They are here as a reference
+for this project only.
+
