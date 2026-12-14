@@ -1,7 +1,7 @@
 # Triominos score keeper
 
 A PWA that keeps score for the Triominos tile game (2–4 players), used at
-home, mainly on an iPad.
+home, on phone, tablet and desktop alike.
 
 ## Language
 
@@ -53,4 +53,4 @@ Run from `app/`:
 - `npm run lint`: ESLint
 - `npm run format`: Prettier check
 - `npm test`: Vitest unit tests
-- `npm run e2e`: Playwright smoke test (builds and previews the app). Locally run `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`; CI installs Chromium itself
+- `npm run e2e`: Playwright specs (smoke, parity, layout, screenshots) on the ipad, phone and desktop projects; builds and previews the app; screenshots go to `app/test-results/screens`. Locally run `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e`; CI installs Chromium itself

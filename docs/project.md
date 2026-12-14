@@ -35,7 +35,7 @@ what it does**, so future features can be added safely.
    in one pure, fully tested module.
 3. **No lost data:** games in progress and settings saved by the current app
    carry over to the new one.
-4. **Works offline** and installs to the iPad home screen, as now.
+4. **Works offline** and installs to the home screen on any device, as now.
 5. **Easy to change:** typed code, small components, tests that catch
    regressions, automatic deploy.
 
@@ -139,7 +139,7 @@ end-to-end test.
 
 - "Nie wygaszaj ekranu" switch (Screen Wake Lock), with status text; disabled
   where unsupported; re-acquired when the app becomes visible again.
-- "Efekty i dźwięk": sound on/off, effects intensity and a reduce-motion
+- "Efekty i dźwięk": sound on/off, volume ("Głośność") and a reduce-motion
   setting, stored in their own key (`triominos/settings`).
 - Shortcuts: new game, end round, undo.
 - Scoring rules summary.
@@ -162,11 +162,12 @@ by accident into new code, and so they are not "fixed" silently.
 
 | Gap                          | Rule | Today                                                                                                                      |
 | ---------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------- |
-| Tie for the win              | R6.7 | Game over names only one winner. Fixed in phase 4: the new game-over sheet shows every winner.                             |
+| Tie for the win              | R6.7 | Game over names only one winner. Fixed in the rebuild (phase 4a): the game-over sheet names every winner.                  |
 | Players identified by name   | —    | Stats match history by name; two players with the same name merge. Fixed by the rebuild's player ids for new games (§6.5). |
 | Stats parse old text entries | —    | Older history entries store the breakdown as text and are parsed with regexes.                                             |
 
-The rebuild keeps today's behaviour for these and fixes them in phase 6.
+The rebuild keeps today's behaviour for the other two and fixes them in phase 6;
+the tie is already fixed (R6.7).
 
 One more difference is **fixed in the rebuild itself** (user's decision):
 
@@ -190,18 +191,18 @@ requires native code.
 
 ### 6.1 Stack
 
-| Concern            | Choice                                                |
-| ------------------ | ----------------------------------------------------- |
-| Language           | TypeScript (strict)                                   |
-| UI                 | React                                                 |
-| Build / dev server | Vite                                                  |
-| PWA                | `vite-plugin-pwa` (Workbox)                           |
-| Unit tests         | Vitest                                                |
-| End-to-end tests   | Playwright (iPad and phone viewports, light and dark) |
-| Lint / format      | ESLint + Prettier                                     |
-| Package manager    | npm                                                   |
-| Node               | 22 LTS                                                |
-| Deploy             | GitHub Actions → GitHub Pages                         |
+| Concern            | Choice                                                         |
+| ------------------ | -------------------------------------------------------------- |
+| Language           | TypeScript (strict)                                            |
+| UI                 | React                                                          |
+| Build / dev server | Vite                                                           |
+| PWA                | `vite-plugin-pwa` (Workbox)                                    |
+| Unit tests         | Vitest                                                         |
+| End-to-end tests   | Playwright (iPad, phone and desktop viewports, light and dark) |
+| Lint / format      | ESLint + Prettier                                              |
+| Package manager    | npm                                                            |
+| Node               | 22 LTS                                                         |
+| Deploy             | GitHub Actions → GitHub Pages                                  |
 
 **Decision:** current stable versions at scaffold time; no other runtime
 dependencies unless a later phase justifies one.
@@ -327,14 +328,14 @@ framework. The reference for look is `design/arcade-fx-mockup.html`.
 
 ## 7. Testing
 
-| Layer      | What                                                | Where the cases come from                               |
-| ---------- | --------------------------------------------------- | ------------------------------------------------------- |
-| Rules      | every rule ID, edge case and worked example         | `game-rules.md` §1–§8                                   |
-| State      | each action, undo, turn order, round end, game over | parity checklist §4                                     |
-| Storage    | load, save, migration from v1, broken data          | states saved by the current app, hand-made older shapes |
-| Stats      | ranking, records, table                             | current app's output on the same history                |
-| End-to-end | the parity checklist, on iPad and phone sizes       | §4                                                      |
-| Visual     | screenshots, light and dark                         | current app as reference                                |
+| Layer      | What                                                   | Where the cases come from                               |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------- |
+| Rules      | every rule ID, edge case and worked example            | `game-rules.md` §1–§8                                   |
+| State      | each action, undo, turn order, round end, game over    | parity checklist §4                                     |
+| Storage    | load, save, migration from v1, broken data             | states saved by the current app, hand-made older shapes |
+| Stats      | ranking, records, table                                | current app's output on the same history                |
+| End-to-end | the parity checklist, on iPad, phone and desktop sizes | §4                                                      |
+| Visual     | screenshots, light and dark                            | current app as reference                                |
 
 A phase is done only when its tests pass in CI.
 
