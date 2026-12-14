@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { GameProvider } from '../../app/GameProvider'
 import { SettingsProvider } from '../../app/SettingsProvider'
@@ -274,4 +276,17 @@ it('tile text pairs reach the required contrast', () => {
   // Pop chips: white on ink (+N) and on red-ink (−N), large bold: 3:1.
   expect(contrastRatio(WHITE, '#1d2340')).toBeGreaterThanOrEqual(3)
   expect(contrastRatio(WHITE, '#d02a3e')).toBeGreaterThanOrEqual(3)
+})
+
+it('turns the press off for both reduced-motion paths', () => {
+  const css = readFileSync('src/ui/game/game.css', 'utf8')
+  const zero = '--press-depth: 0px'
+  expect(css).toMatch(
+    new RegExp(
+      `@media \\(prefers-reduced-motion: reduce\\) \\{\\s*\\.tile \\{\\s*${zero}`,
+    ),
+  )
+  expect(css).toMatch(
+    new RegExp(`\\[data-reduce-motion\\] \\.tile \\{\\s*${zero}`),
+  )
 })

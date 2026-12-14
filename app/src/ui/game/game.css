@@ -204,21 +204,13 @@
     margin-bottom: 8px;
   }
 }
+/* No press movement under the system or the in-app reduced-motion setting.
+   Transitions and animations are already off globally (base.css). */
 @media (prefers-reduced-motion: reduce) {
-  .tile .pr i {
-    transition: none;
+  .tile {
+    --press-depth: 0px;
   }
-  .pop {
-    animation: none;
-  }
-  .tile:active {
-    translate: none;
-    box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--c), #000 28%);
-  }
-  .tile.cur:active {
-    box-shadow:
-      0 0 0 5px #fff,
-      0 0 0 9px var(--c),
-      0 var(--shadow-depth) 0 9px color-mix(in srgb, var(--c), #000 28%);
-  }
+}
+[data-reduce-motion] .tile {
+  --press-depth: 0px;
 }
