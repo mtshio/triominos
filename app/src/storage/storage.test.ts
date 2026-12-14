@@ -139,6 +139,15 @@ describe('storage v2', () => {
     )
   })
 
+  it('is unreadable for no game with the endRound sheet and a form', () => {
+    const doc = toSavedDoc(initialUndoableState())
+    doc.app.ui.sheet = 'endRound'
+    doc.app.ui.endRound = { mode: null, racks: {} }
+    expect(
+      loadState(fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) })).status,
+    ).toBe('unreadable')
+  })
+
   it('is unreadable when ui.endRound is set but the sheet is not endRound', () => {
     expect(loadState(savedWith((d) => (d.app.ui.sheet = null))).status).toBe(
       'unreadable',
