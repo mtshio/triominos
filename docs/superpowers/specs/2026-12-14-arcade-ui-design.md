@@ -14,7 +14,9 @@ reference; its code structure is not.
 
 ## 1. Intent
 
-The app is used at home by adults around a table, on an iPad. The user wants
+The app is used at home by adults around a table, today mostly on an iPad,
+but it must be just as easy, fast and comfortable on a phone and on a
+desktop computer (user's decision). The user wants
 it to feel like a game: when someone scores a bonus, everyone should see and
 hear it. Fireworks and confetti for good moves, a funny show for bad luck, a
 crown that jumps to the new leader, and small badges handed out during the
@@ -42,6 +44,9 @@ never a step in the way of the next one.
    final podium (section 6).
 6. **Meme captions**, picked at random per moment (section 7).
 7. Everything from the parity checklist (`project.md` §4) still works.
+8. **Easy, fast and comfortable on every device**: phone, tablet and
+   desktop, touch, mouse and keyboard. No layout or effect is designed for
+   the iPad only.
 
 ### Non-goals
 
@@ -58,8 +63,9 @@ never a step in the way of the next one.
   player can start entering their move while a show is still running.
 - A show that hides the score it celebrates, or a counter that ends on a
   value different from the saved score.
-- Effects that stutter on the iPad, or that keep running and draining battery
-  when nothing is happening.
+- Effects that stutter on any of the target devices (a mid-range phone
+  included), or that keep running and draining battery when nothing is
+  happening.
 - Sound that plays when the user turned it off, or that ignores the iPad's
   silent switch.
 - Flashing that could trigger photosensitivity (no full-screen flashes, no
@@ -78,8 +84,17 @@ never a step in the way of the next one.
   (ą ć ę ł ń ó ś ź ż and capitals). Fredoka, used in the first mockups, does
   **not** and must not be used. Any replacement font must pass the same
   check.
-- **Platform:** Safari on iPadOS first. Web Audio starts only from a user
-  gesture: the first sound is always triggered by a tap (Save move).
+- **Platform:** phone, tablet and desktop are equally important. Browser
+  baseline (**builder's call, recorded here**): the current and previous
+  major versions of Safari (iOS, iPadOS, macOS), Chrome, Edge and Firefox.
+  Features outside that baseline are feature-detected (e.g.
+  `navigator.audioSession`, Safari only). Web Audio starts only from a user
+  gesture: the first sound is always triggered by a tap, click or key press
+  (Save move).
+- **Layouts:** phone portrait (one column of tiles, turn entry within thumb
+  reach), tablet portrait and landscape, desktop with a mouse and keyboard
+  (Enter saves a move, as today). Effects scale to the screen: banner size,
+  particle counts and firework spread follow the viewport.
 - **Reduced motion:** the system setting `prefers-reduced-motion` and an
   in-app switch both reduce effects (section 8.4).
 - **Copy** lives in `src/i18n/pl.ts`, captions included.
@@ -115,14 +130,20 @@ starting a game, opening sheets and changing tabs produce none.
 | Fail (−25) | No tile after three draws (R3.10) | Tile droops, smoke puffs, counter shakes down, wobbling banner | Sad trombone, or slide whistle into a "bonk" (random) | ~2.6 s |
 | Going out | Round end, a player went out (R5.1–R5.2) | Confetti rain in the player's colour | Airhorn (random riff and pitch) + crowd | ~2.6 s |
 | Blocked round | Round end, blocked (R5.5–R5.6) | Every tile counts down at once, small wobbling banner | Low "wah-wah" | ~2 s |
-| New leader | After the action a different player is the **sole** leader | Crown jumps in an arc to the new leader, gold stars, banner | Harp glissando + bell | ~2.9 s |
+| New leader | The crown moves: see the leader rule below | Crown jumps in an arc to the new leader, gold stars, banner | Harp glissando + bell | ~2.9 s |
 | Badge | A badge is earned (section 6.2) | Achievement toast slides down from the top | Chime bells | toast ~3.2 s |
 | Game over | The round end makes the game over (R6.2, R6.5) | Podium sheet with titles and the last-place roast, fireworks, confetti rain | Drumroll, cymbal, fanfare, crowd | until closed |
 
 Lengths are the mockup's; tune them in code, not here.
 
-A tie for the lead is not a new leader. The crown shows on every player tied
-for the top score; it "jumps" only when one player becomes the sole leader.
+**Leader rule (builder's call, recorded here).** The *crown holder* is the
+last player who was the sole leader in this game (computed from history; no
+one before the first move that leaves a sole leader). The crown is shown on
+the crown holder, and also on anyone tied with them for the top. The
+"new leader" moment fires only when the crown holder changes from one player
+to another. So the first sole leader of a game gets the crown quietly (no
+show), a tie produces no show, and breaking a tie in favour of the old
+holder produces no show. "Powrót króla" (6.2) uses the same rule.
 
 ### 5.2 Order
 
@@ -135,9 +156,13 @@ step that needs it ends.
 
 - The dim layer and every effect let taps through (`pointer-events: none`),
   except the podium, which is the game-over sheet.
-- **Any tap or key press anywhere ends the running show**: particles fade
-  out quickly, banners go, counters jump to their final values, the dim
+- **Any tap, click or key press anywhere ends the running show**: particles
+  fade out quickly, banners go, counters jump to their final values, the dim
   lifts. The tap still does what it was for (selecting a tile sum, etc.).
+- **Sound fades out slowly** when a show is ended early (user's decision):
+  every show's sounds go through their own gain node, which ramps down over
+  about 1 s; sounds the show had not started yet (later fireworks, the
+  fanfare after a drumroll) are cancelled.
 - A new action while a show runs ends that show first, then starts its own.
 - Toasts for badges may outlive a skipped show by up to their own length;
   they are never in the way (top of the screen, no taps needed).
@@ -261,7 +286,7 @@ components.
 ### 8.3 Sound
 
 - Web Audio only: oscillators, filtered noise, stereo panner; one master
-  gain for volume. Instruments and per-moment sounds as in the mockup v4
+  gain for volume and one gain per show (for the fade-out in 5.3). Instruments and per-moment sounds as in the mockup v4
   (`bell`, `kick`, `snare`, `crash`, `whoosh`, `cheer`, `slide`, `bonk`;
   random variants and transposition).
 - The counter tick is deliberately quiet (soft sine blips, at most one per
@@ -333,9 +358,9 @@ styles/    Design tokens (colours, shadows, radii, font) as CSS variables.
 |-------|------|
 | `moments/` unit | Every row of 5.1 and 6.2; streak across rounds and round ends; ties for the lead; title assignment and ties; undo and load produce nothing |
 | `fx/` unit | Director timelines per moment combination; caption never repeats twice in a row; reduced motion timeline; sound calls with a stubbed `AudioContext` |
-| E2E (Playwright) | Saving a +70 move shows the banner and the tile ends on the right score; a tap during a show ends it and still selects; reduced motion shows no canvas particles; game over shows the podium with titles; settings persist after reload |
-| Visual | Screenshots of every screen, light and dark, iPad and phone, with effects in reduced mode and a seeded random source so they are stable |
-| Manual | On the real iPad: frame rate during the triple-hexagon show, sound with silent switch on/off |
+| E2E (Playwright) | Run at phone, tablet and desktop viewports. Saving a +70 move shows the banner and the tile ends on the right score; a tap during a show ends it and still selects; reduced motion shows no canvas particles; game over shows the podium with titles; settings persist after reload |
+| Visual | Screenshots of every screen, light and dark, phone, tablet and desktop, with effects in reduced mode and a seeded random source so they are stable |
+| Manual | On the real iPad and a phone: frame rate during the triple-hexagon show, sound with the silent switch on/off; on a desktop browser: keyboard-only play |
 
 ## 12. Delivery
 
@@ -351,6 +376,8 @@ Phase 4 becomes three pull requests, each planned and reviewed on its own:
 
 ## 13. Changes to `project.md` (made with the first plan)
 
+- §1 and §3: phone, tablet and desktop are equally important, not "iPad
+  first"; browser baseline from section 3 here.
 - §2 anti-goal "the look drifts … iPadOS" → "the look drifts from the
   approved arcade style"; goal 1 "including look and feel" → parity of
   behaviour, look per this design.
