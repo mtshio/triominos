@@ -264,8 +264,13 @@ undo trivial.
 - `triominos-wake` is read and kept as is.
 - Saving happens after every action, wrapped so a storage error never
   breaks the app.
-- Migration is covered by tests using real saved states from the current
-  app as fixtures.
+- Migration is covered by tests using states saved by the current app as
+  fixtures, plus hand-made states in the older shapes the current code still
+  reads (history entries without structured fields, old bonus labels, a
+  turn without `sum`).
+- **Decision (user):** there is no game on the iPad worth keeping, so no real
+  dump is collected. Migration must still never crash: anything it cannot
+  read starts a fresh game and leaves the old key untouched.
 
 ### 6.6 UI language
 
@@ -307,7 +312,7 @@ the rebuild keeps Polish and makes translation cheap.)
 |-------|------|---------------------------|
 | Rules | every rule ID, edge case and worked example | `game-rules.md` §1–§8 |
 | State | each action, undo, turn order, round end, game over | parity checklist §4 |
-| Storage | load, save, migration from v1, broken data | saved states from the current app |
+| Storage | load, save, migration from v1, broken data | states saved by the current app, hand-made older shapes |
 | Stats | ranking, records, table | current app's output on the same history |
 | End-to-end | the parity checklist, on iPad and phone sizes | §4 |
 | Visual | screenshots, light and dark | current app as reference |
