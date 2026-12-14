@@ -31,10 +31,11 @@
 .sums {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: 8px;
-  padding: 10px;
+  gap: 14px 8px;
+  padding: 10px 10px 16px;
 }
 .sum {
+  --c: var(--ink2);
   min-height: 52px;
   padding: 0 4px;
   font: inherit;
@@ -42,10 +43,20 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink2) 14%, transparent);
+  background: var(--card);
   border: 0;
   border-radius: var(--radius-sm);
+  box-shadow:
+    0 var(--shadow-depth) 0 color-mix(in srgb, var(--c), #000 28%),
+    inset 0 0 0 2px color-mix(in srgb, var(--ink2) 30%, transparent);
   cursor: pointer;
+}
+.sum:active {
+  translate: 0 var(--press-depth);
+  box-shadow:
+    0 calc(var(--shadow-depth) - var(--press-depth)) 0
+      color-mix(in srgb, var(--c), #000 28%),
+    inset 0 0 0 2px color-mix(in srgb, var(--ink2) 30%, transparent);
 }
 .sum.none {
   grid-column: 1 / -1;
@@ -54,7 +65,7 @@
 .sum[aria-pressed='true'] {
   color: #fff;
   background: var(--sky-ink);
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--sky-ink), #000 28%);
+  --c: var(--sky-ink);
 }
 .sum:focus-visible {
   outline: 3px solid var(--ink);
@@ -120,12 +131,12 @@
     margin-top: 0;
   }
 }
-/* A discrete press offset needs its own override. */
+/* No press movement under the system or the in-app setting. */
 @media (prefers-reduced-motion: reduce) {
-  .sum[aria-pressed='true'] {
-    transition: none;
+  .sum {
+    --press-depth: 0px;
   }
 }
 [data-reduce-motion] .sum {
-  transition: none;
+  --press-depth: 0px;
 }

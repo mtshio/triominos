@@ -8,7 +8,11 @@ export function useSaveMove(): { canSave: boolean; save: () => void } {
   const { state, dispatch } = useGame()
   const reduced = useReducedMotion()
   const { game, ui } = state.app
-  const canSave = !!game && ui.sheet === null && draftTurn(game.draft) !== null
+  const canSave =
+    !!game &&
+    ui.tab === 'game' &&
+    ui.sheet === null &&
+    draftTurn(game.draft) !== null
 
   const save = useCallback(() => {
     if (!canSave) return

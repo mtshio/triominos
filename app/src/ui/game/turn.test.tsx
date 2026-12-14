@@ -170,7 +170,32 @@ it('dock and panel pairs reach contrast and motion is off', () => {
   expect(contrastRatio('#ffffff', '#1766cc')).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio('#d02a3e', '#ffffff')).toBeGreaterThanOrEqual(4.5)
   expect(contrastRatio('#ff8a96', '#1c2442')).toBeGreaterThanOrEqual(4.5)
+})
+
+it('turns the sum press off for both reduced-motion paths', () => {
   const css = readFileSync('src/ui/game/turn.css', 'utf8')
-  expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/)
-  expect(css).toMatch(/\[data-reduce-motion\]/)
+  const zero = '--press-depth: 0px'
+  expect(css).toMatch(
+    new RegExp(
+      `@media \\(prefers-reduced-motion: reduce\\) \\{\\s*\\.sum \\{\\s*${zero}`,
+    ),
+  )
+  expect(css).toMatch(
+    new RegExp(`\\[data-reduce-motion\\] \\.sum \\{\\s*${zero}`),
+  )
+  expect(css).toMatch(/\.sum:active \{\s*translate: 0 var\(--press-depth\)/)
+})
+
+it('Enter does not save while another tab is shown', () => {
+  const { storage } = renderApp(game())
+  sum(5)
+  fireEvent.click(screen.getByRole('button', { name: 'Ranking' }))
+  fireEvent.keyDown(window, { key: 'Enter' })
+  fireEvent.click(screen.getByRole('button', { name: 'Gra' }))
+  expect(screen.getByRole('heading', { name: 'Ruch: Ala' })).toBeVisible()
+  expect(screen.getByRole('button', { name: '5' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  expect(storage.getItem('triominos/state')).not.toMatch(/"kind":"move"/)
 })
