@@ -1,5 +1,6 @@
 .kit-btn {
-  --c: var(--ink);
+  --c: var(--ink2);
+  --ring: inset 0 0 0 2px color-mix(in srgb, var(--ink2) 30%, transparent);
   font: inherit;
   font-weight: 700;
   min-height: 44px;
@@ -10,27 +11,31 @@
   background: var(--card);
   cursor: pointer;
   box-shadow:
-    0 var(--shadow-depth) 0 color-mix(in srgb, var(--ink2), #000 28%),
-    inset 0 0 0 2px color-mix(in srgb, var(--ink2) 30%, transparent);
+    0 var(--shadow-depth) 0 color-mix(in srgb, var(--c), #000 28%),
+    var(--ring);
   transition:
     transform 0.08s,
     box-shadow 0.08s;
 }
+/* White text on these fills reaches 4.5:1 (see palette.test.ts). */
 .kit-btn-primary {
-  --c: var(--sky);
+  --c: var(--sky-ink);
+  --ring: 0 0 #0000;
   color: #fff;
-  background: var(--sky);
-  box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--sky), #000 28%);
+  background: var(--c);
 }
 .kit-btn-danger {
+  --c: var(--red-ink);
+  --ring: 0 0 #0000;
   color: #fff;
-  background: var(--red);
-  box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--red), #000 28%);
+  background: var(--c);
 }
 .kit-btn:active:not(:disabled) {
   transform: translateY(var(--press-depth));
-  box-shadow: 0 calc(var(--shadow-depth) - var(--press-depth)) 0
-    color-mix(in srgb, var(--c), #000 28%);
+  box-shadow:
+    0 calc(var(--shadow-depth) - var(--press-depth)) 0
+      color-mix(in srgb, var(--c), #000 28%),
+    var(--ring);
 }
 .kit-btn:disabled {
   opacity: 0.4;
@@ -116,7 +121,7 @@
   transition: transform 0.15s;
 }
 .kit-switch[aria-checked='true'] .kit-switch-track {
-  background: var(--sky);
+  background: var(--sky-ink);
 }
 .kit-switch[aria-checked='true'] .kit-switch-knob {
   transform: translateX(20px);

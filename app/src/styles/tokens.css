@@ -9,6 +9,9 @@
   --red: #ff4d5e;
   --gold: #ffc531;
   --sky: #2f8cff;
+  /* Fills under small white text: 4.5:1 or better. */
+  --sky-ink: #1766cc;
+  --red-ink: #d02a3e;
   --font: 'Baloo 2', -apple-system, system-ui, sans-serif;
   --shadow-depth: 7px;
   --press-depth: 5px;

@@ -80,5 +80,5 @@
 }
 .shell-tab[aria-current='page'] {
   color: #fff;
-  background: var(--sky);
+  background: var(--sky-ink);
 }

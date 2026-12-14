@@ -57,3 +57,17 @@ it('closes the new game sheet when a game exists', () => {
   fireEvent.click(screen.getByRole('dialog').parentElement!)
   expect(screen.queryByRole('dialog')).toBeNull()
 })
+
+it('enables undo after a saved move and disables it again after undoing', () => {
+  renderApp(
+    play([
+      ...startedGame(['A', 'B']),
+      { type: 'selectSum', tileSum: 5 },
+      { type: 'saveMove' },
+    ]),
+  )
+  const undo = screen.getByRole('button', { name: 'Cofnij' })
+  expect(undo).toBeEnabled()
+  fireEvent.click(undo)
+  expect(undo).toBeDisabled()
+})
