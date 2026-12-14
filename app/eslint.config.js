@@ -22,7 +22,12 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['src/rules/**/*.ts', 'src/state/**/*.ts', 'src/storage/**/*.ts'],
+    files: [
+      'src/rules/**/*.ts',
+      'src/state/**/*.ts',
+      'src/storage/**/*.ts',
+      'src/stats/**/*.ts',
+    ],
     rules: {
       'no-restricted-imports': [
         'error',
