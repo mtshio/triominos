@@ -199,3 +199,21 @@ it('Enter does not save while another tab is shown', () => {
   )
   expect(storage.getItem('triominos/state')).not.toMatch(/"kind":"move"/)
 })
+
+it('prints a negative running score with U+2212 in the total line', () => {
+  // Ala: no move after 3 draws = -25; then Ola passes; Ala is up again.
+  renderApp(
+    play(
+      [
+        { type: 'selectSum', tileSum: 'none' },
+        { type: 'selectDrawn', drawn: 3 },
+        { type: 'saveMove' },
+        { type: 'selectSum', tileSum: 0 },
+        { type: 'saveMove' },
+        { type: 'selectSum', tileSum: 4 },
+      ],
+      play(startedGame(['Ala', 'Ola'])),
+    ),
+  )
+  expect(screen.getByText('Razem · Ala −25 → −21')).toBeInTheDocument()
+})

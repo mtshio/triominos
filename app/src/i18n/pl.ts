@@ -44,7 +44,7 @@ export const pl = {
     summary: 'Podsumowanie',
     pickFirst: 'Wybierz sumę albo „Brak ruchu”.',
     total: 'Razem',
-    totalFor: (name: string, from: number, to: number | null) =>
+    totalFor: (name: string, from: string, to: string | null) =>
       `Razem · ${name} ${from} → ${to === null ? '…' : to}`,
     save: 'Zapisz ruch',
     bonusNone: 'Brak',

@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: './e2e',
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173' },
+  use: { baseURL: 'http://localhost:4173', reducedMotion: 'reduce' },
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173 --strictPort',
     url: 'http://localhost:4173/triominos/',
@@ -29,6 +29,15 @@ export default defineConfig({
       use: {
         ...devices['iPhone 15'],
         browserName: 'chromium',
+        launchOptions,
+      },
+    },
+    {
+      name: 'desktop',
+      use: {
+        ...devices['Desktop Chrome'],
+        browserName: 'chromium',
+        viewport: { width: 1280, height: 800 },
         launchOptions,
       },
     },

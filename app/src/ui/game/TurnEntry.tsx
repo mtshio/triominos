@@ -4,7 +4,7 @@ import { pl } from '../../i18n/pl'
 import { BONUSES, MAX_DRAWS, MAX_TILE_SUM } from '../../rules'
 import type { Bonus, Drawn } from '../../rules'
 import { currentPlayer, draftScore, scores } from '../../state/selectors'
-import { displayName, lineLabel, signed } from '../format'
+import { displayName, lineLabel, plain, signed } from '../format'
 import { Cell, Group } from '../kit/Group'
 import { Segmented } from '../kit/Segmented'
 import { isSaveSwipe, markSwipeSave } from './swipe'
@@ -127,7 +127,11 @@ export function TurnEntry() {
         )}
         <Cell className="totrow">
           <span>
-            {pl.turn.totalFor(name, from, score ? from + score.total : null)}
+            {pl.turn.totalFor(
+              name,
+              plain(from),
+              score ? plain(from + score.total) : null,
+            )}
           </span>
           <b className={tone}>{score ? signed(score.total) : '—'}</b>
         </Cell>
