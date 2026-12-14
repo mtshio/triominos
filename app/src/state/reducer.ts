@@ -1,6 +1,8 @@
+import { scoreTurn, updateLimitReached } from '../rules'
 import { emptyDraft } from './initial'
+import { draftTurn, scores } from './selectors'
 import type { Action } from './actions'
-import type { AppState, GameState, SetupForm } from './types'
+import type { AppState, GameState, HistoryEntry, SetupForm } from './types'
 
 function withSetup(state: AppState, setup: SetupForm): AppState {
   return { ...state, ui: { ...state.ui, setup } }
@@ -24,6 +26,37 @@ function startGame(state: AppState): AppState {
     game,
     ui: { ...state.ui, tab: 'game', sheet: null, endRound: null },
   }
+}
+
+function withGame(state: AppState, game: GameState): AppState {
+  return { ...state, game }
+}
+
+function saveMove(state: AppState): AppState {
+  const { game } = state
+  if (!game || state.ui.sheet !== null) return state
+  const turn = draftTurn(game.draft)
+  if (!turn) return state
+  const entry: HistoryEntry = {
+    kind: 'move',
+    round: game.round,
+    playerId: game.currentPlayerId,
+    turn,
+    points: scoreTurn(turn).total,
+  }
+  const history = [...game.history, entry]
+  const next: GameState = { ...game, history }
+  const index = game.players.findIndex((p) => p.id === game.currentPlayerId)
+  return withGame(state, {
+    ...next,
+    limitReachedThisRound: updateLimitReached(
+      game.limitReachedThisRound,
+      scores(next),
+      game.limit,
+    ),
+    currentPlayerId: game.players[(index + 1) % game.players.length].id,
+    draft: emptyDraft(),
+  })
 }
 
 export function appReducer(state: AppState, action: Action): AppState {
@@ -92,5 +125,48 @@ export function appReducer(state: AppState, action: Action): AppState {
     }
     case 'startGame':
       return startGame(state)
+    case 'selectSum': {
+      const { game } = state
+      if (!game) return state
+      const { tileSum } = action
+      const draft = {
+        ...game.draft,
+        tileSum,
+        bonus: tileSum === 'none' ? (0 as const) : game.draft.bonus,
+      }
+      return withGame(state, { ...game, draft })
+    }
+    case 'selectBonus': {
+      const { game } = state
+      if (!game || game.draft.tileSum === 'none') return state
+      return withGame(state, {
+        ...game,
+        draft: { ...game.draft, bonus: action.bonus },
+      })
+    }
+    case 'selectDrawn': {
+      const { game } = state
+      if (!game) return state
+      return withGame(state, {
+        ...game,
+        draft: { ...game.draft, drawn: action.drawn },
+      })
+    }
+    case 'setCurrentPlayer': {
+      const { game } = state
+      if (!game || !game.players.some((p) => p.id === action.playerId)) {
+        return state
+      }
+      return withGame(state, {
+        ...game,
+        currentPlayerId: action.playerId,
+        draft: emptyDraft(),
+      })
+    }
+    case 'saveMove':
+      return saveMove(state)
+    case 'undo':
+      // Handled by withUndo; the plain reducer has no history of games.
+      return state
   }
 }

@@ -1,4 +1,4 @@
-import type { Limit } from '../rules'
+import type { Bonus, Drawn, Limit, PlayerId } from '../rules'
 import type { Tab } from './types'
 
 export type Action =
@@ -11,3 +11,9 @@ export type Action =
   | { type: 'setupLimit'; limit: Limit }
   | { type: 'setupStarter'; index: number }
   | { type: 'startGame' }
+  | { type: 'selectSum'; tileSum: number | 'none' }
+  | { type: 'selectBonus'; bonus: Bonus }
+  | { type: 'selectDrawn'; drawn: Drawn }
+  | { type: 'setCurrentPlayer'; playerId: PlayerId }
+  | { type: 'saveMove' }
+  | { type: 'undo' }
