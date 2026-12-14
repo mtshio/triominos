@@ -17,6 +17,11 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['scripts/**/*.mjs'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['src/rules/**/*.ts', 'src/state/**/*.ts', 'src/storage/**/*.ts'],
     rules: {
       'no-restricted-imports': [
