@@ -92,7 +92,7 @@ export function SetupSheet() {
 
   const shift = (i: number): string | undefined => {
     if (!drag) return undefined
-    if (i === drag.from) return `translateY(${drag.dy}px) scale(1.03)`
+    if (i === drag.from) return `translateY(${drag.dy}px)`
     const { pitch } = drag
     if (drag.from < drag.to && i > drag.from && i <= drag.to) {
       return `translateY(${-pitch}px)`

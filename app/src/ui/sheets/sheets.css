@@ -9,6 +9,7 @@
 }
 .setup-row[data-dragging] {
   z-index: 2;
+  scale: 1.03;
   transition: none;
   box-shadow: 0 var(--shadow-depth) 0 color-mix(in srgb, var(--ink2), #000 28%);
 }
@@ -30,6 +31,10 @@
   background: color-mix(in srgb, var(--ink2) 12%, transparent);
   border: 0;
   border-radius: var(--radius-sm);
+}
+.setup-input::placeholder {
+  color: var(--ink2);
+  opacity: 1;
 }
 .setup-grip {
   flex: none;
@@ -88,17 +93,13 @@
   transition: none;
 }
 [data-reduce-motion] .setup-row[data-dragging] {
-  transform: none !important;
+  scale: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .setup-row {
     transition: none;
   }
-}
-.kit-sheet-body > * {
-  min-width: 0;
-}
-.kit-cell > .kit-seg {
-  flex: 1 1 0;
-  min-width: 0;
+  .setup-row[data-dragging] {
+    scale: none;
+  }
 }

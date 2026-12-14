@@ -1,4 +1,7 @@
+/// <reference types="node" />
+import { readFileSync } from 'node:fs'
 import { fireEvent, screen, within } from '@testing-library/react'
+import { contrastRatio } from '../../styles/palette'
 import { renderApp } from '../../test/renderApp'
 import { play, startedGame } from '../../test/play'
 
@@ -130,7 +133,63 @@ it('starting over an existing game can be undone', () => {
 })
 
 it('typing Enter in a name input does not save a move', () => {
+  renderApp(play(startedGame(['Ala', 'Ola'])))
+  fireEvent.click(screen.getByRole('button', { name: '7' }))
+  expect(screen.getByRole('button', { name: 'Zapisz ruch' })).toBeEnabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Nowa gra' }))
+  fireEvent.keyDown(screen.getByDisplayValue('Ala'), { key: 'Enter' })
+  fireEvent.keyDown(document.body, { key: 'Enter' })
+  fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }))
+  // Nothing was saved: the sum is still selected and the save still enabled.
+  expect(screen.getByRole('button', { name: 'Zapisz ruch' })).toBeEnabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Historia' }))
+  expect(screen.queryByText('Ala')).toBeNull()
+})
+
+it('under reduced motion the dragged row follows the pointer without lift', () => {
+  mockLayout()
+  document.documentElement.setAttribute('data-reduce-motion', '')
   renderApp()
-  fireEvent.keyDown(input(1), { key: 'Enter' })
-  expect(screen.getByRole('dialog', { name: 'Nowa gra' })).toBeInTheDocument()
+  const grip = grips()[0]
+  fireEvent.pointerDown(grip, { pointerId: 1, clientY: 100 })
+  fireEvent.pointerMove(grip, { pointerId: 1, clientY: 130 })
+  const row = grip.closest<HTMLElement>('[data-row]')!
+  expect(row.style.transform).toContain('translateY(30px)')
+  expect(row.style.transform).not.toContain('scale(')
+  expect(row.style.scale).toBe('')
+  fireEvent.pointerUp(grip, { pointerId: 1, clientY: 130 })
+  document.documentElement.removeAttribute('data-reduce-motion')
+})
+
+it('cancels the lift on both reduced-motion paths', () => {
+  const css = readFileSync('src/ui/sheets/sheets.css', 'utf8')
+  expect(css).toMatch(/\.setup-row\[data-dragging\] \{[^}]*scale: 1\.03/)
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\) \{[^@]*\.setup-row\[data-dragging\] \{\s*scale: none/,
+  )
+  expect(css).toMatch(
+    /\[data-reduce-motion\] \.setup-row\[data-dragging\] \{\s*scale: none/,
+  )
+  expect(css).not.toContain('!important')
+})
+
+it('the placeholder reaches 4.5:1 on the input fill in light and dark', () => {
+  const css = readFileSync('src/ui/sheets/sheets.css', 'utf8')
+  expect(css).toMatch(/\.setup-input::placeholder \{\s*color: var\(--ink2\)/)
+  // ink2 over card mixed 12% (the input fill), per theme.
+  const mix = (fg: string, bg: string) => {
+    const c = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16)
+    const out = [1, 3, 5].map((i) =>
+      Math.round(c(fg, i) * 0.12 + c(bg, i) * 0.88)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    return `#${out.join('')}`
+  }
+  expect(
+    contrastRatio('#5a6283', mix('#5a6283', '#ffffff')),
+  ).toBeGreaterThanOrEqual(4.5)
+  expect(
+    contrastRatio('#aab2d6', mix('#aab2d6', '#1c2442')),
+  ).toBeGreaterThanOrEqual(4.5)
 })
