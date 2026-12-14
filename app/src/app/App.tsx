@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { pl } from '../i18n/pl'
 import type { Tab } from '../state/types'
 import { Button } from '../ui/kit/Button'
+import { GameView } from '../ui/game/GameView'
 import { Sheet } from '../ui/kit/Sheet'
 import './shell.css'
 import { useGame } from './useGame'
@@ -74,7 +75,9 @@ export default function App() {
         </div>
       </header>
       <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
-      <main className="shell-main" data-view={ui.tab} />
+      <main className="shell-main" data-view={ui.tab}>
+        {ui.tab === 'game' && <GameView />}
+      </main>
       <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
         {TABS.map((tab) => (
           <button
