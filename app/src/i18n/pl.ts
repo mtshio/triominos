@@ -81,8 +81,12 @@ export const pl = {
     racks: 'Suma liczb na pozostałych kamieniach',
     rackPlaceholder: '0',
     invalid: 'Wpisz sumy jako liczby całkowite.',
-    previewWentOut: (name: string, total: number, racks: number) =>
-      `${name} dostaje +${total} (25 + ${racks}).`,
+    previewWentOut: (
+      name: string,
+      total: number,
+      bonus: number,
+      racks: number,
+    ) => `${name} dostaje +${total} (${bonus} + ${racks}).`,
     previewBlocked: (parts: { name: string; rack: number }[]) =>
       parts.map((p) => `${p.name} −${p.rack}`).join(' · '),
   },

@@ -106,7 +106,7 @@ it('reaching the limit opens game over with the winner', () => {
   ).toBeInTheDocument()
 })
 
-it('a tie for the win names every winner (R6.7)', () => {
+it('R6.7: a tie for the win names every winner in the game-over sheet', () => {
   // Round 1: Ala goes out for 25 + 100 + 75 = 200 (the limit). Round 2: Ola
   // goes out for the same 200, so Ala and Ola tie at the top.
   const s1 = play([

@@ -15,6 +15,7 @@ export function GameOverSheet() {
 
   const close = () => dispatch({ type: 'closeSheet' })
   const name = (id: string) => displayName(game.players, id)
+  // R6.7: a tie at the top names every winner, in turn order.
   const names = gameWinners(game).map(name)
   const totals = scores(game)
 

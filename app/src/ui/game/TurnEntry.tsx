@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useGame } from '../../app/useGame'
 import { pl } from '../../i18n/pl'
-import { BONUSES, MAX_DRAWS, MAX_TILE_SUM } from '../../rules'
+import { BONUSES, DRAW_PENALTY, MAX_DRAWS, MAX_TILE_SUM } from '../../rules'
 import type { Bonus, Drawn } from '../../rules'
 import { currentPlayer, draftScore, scores } from '../../state/selectors'
 import { displayName, lineLabel, plain, signed } from '../format'
@@ -107,7 +107,7 @@ export function TurnEntry() {
           options={DRAWN.map((n) => ({
             value: n,
             label: String(n),
-            sub: n ? signed(-5 * n) : undefined,
+            sub: n ? signed(-DRAW_PENALTY * n) : undefined,
           }))}
         />
       </Group>

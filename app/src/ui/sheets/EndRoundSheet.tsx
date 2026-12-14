@@ -1,5 +1,6 @@
 import { useGame } from '../../app/useGame'
 import { pl } from '../../i18n/pl'
+import { GO_OUT_BONUS } from '../../rules'
 import {
   endRoundPreview,
   parseRack,
@@ -36,7 +37,8 @@ export function EndRoundSheet() {
         ? pl.endRound.previewWentOut(
             name(end.playerId),
             preview[end.playerId],
-            preview[end.playerId] - 25,
+            GO_OUT_BONUS,
+            preview[end.playerId] - GO_OUT_BONUS,
           )
         : pl.endRound.previewBlocked(
             game.players.map((p) => ({

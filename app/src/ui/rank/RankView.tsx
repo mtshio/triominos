@@ -8,6 +8,7 @@ import {
   type GameRecord,
   type PlayerStats,
 } from '../../stats'
+import { DRAW_PENALTY } from '../../rules'
 import { PLAYER_COLORS } from '../../styles/palette'
 import { Group } from '../kit/Group'
 import { decimal, displayName, plain, signed } from '../format'
@@ -40,7 +41,7 @@ const rowValues: {
   },
   {
     label: pl.rank.rows.drawn,
-    value: (s) => (s.drawn ? `${s.drawn} (−${5 * s.drawn})` : '0'),
+    value: (s) => (s.drawn ? `${s.drawn} (−${DRAW_PENALTY * s.drawn})` : '0'),
   },
   { label: pl.rank.rows.noMove, value: (s) => String(s.noMove) },
   { label: pl.rank.rows.roundWins, value: (s) => String(s.roundsWon) },
