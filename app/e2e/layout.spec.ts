@@ -59,3 +59,21 @@ test('the game tab fits a 360 px phone', async ({ page }) => {
   expect(box!.x + box!.width).toBeLessThanOrEqual(360)
   expect(box!.y + box!.height).toBeLessThanOrEqual(740)
 })
+
+test('the setup sheet fits a 360 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/triominos/')
+  const dialog = page.getByRole('dialog', { name: 'Nowa gra' })
+  await expect(dialog).toBeVisible()
+  await page.getByRole('radio', { name: /^4\s*po/ }).click()
+  const m = (await page.evaluate(`({
+    scroll: document.querySelector('.kit-sheet').scrollWidth,
+    client: document.querySelector('.kit-sheet').clientWidth,
+    page: document.documentElement.scrollWidth,
+    small: [...document.querySelectorAll('.kit-sheet button, .kit-sheet input')]
+      .filter((e) => e.getBoundingClientRect().height < 44).length,
+  })`)) as { scroll: number; client: number; page: number; small: number }
+  expect(m.scroll).toBeLessThanOrEqual(m.client)
+  expect(m.page).toBeLessThanOrEqual(360)
+  expect(m.small).toBe(0)
+})

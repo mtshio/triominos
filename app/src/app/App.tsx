@@ -5,6 +5,7 @@ import type { Tab } from '../state/types'
 import { Button } from '../ui/kit/Button'
 import { GameView } from '../ui/game/GameView'
 import { Sheet } from '../ui/kit/Sheet'
+import { SetupSheet } from '../ui/sheets/SetupSheet'
 import { useSaveMove } from '../ui/game/useSaveMove'
 import './shell.css'
 import { useGame } from './useGame'
@@ -114,9 +115,7 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {ui.sheet === 'setup' && (
-        <Sheet title={pl.setup.title} left={cancel} onClose={close} />
-      )}
+      {ui.sheet === 'setup' && <SetupSheet />}
       {ui.sheet === 'endRound' && game && (
         <Sheet
           title={pl.endRound.title(game.round)}
