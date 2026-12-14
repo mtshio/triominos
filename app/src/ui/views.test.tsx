@@ -1,7 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SETTINGS_KEY } from '../storage/settings'
-import { contrastRatio } from '../styles/palette'
 import { play, startedGame } from '../test/play'
 import { renderApp } from '../test/renderApp'
 import { noTileMove, tileMove, wentOut } from '../test/statsGame'
@@ -123,18 +122,6 @@ it('lists history newest first with descriptions', () => {
 it('shows the empty history note', () => {
   renderApp(play([{ type: 'switchTab', tab: 'history' }]))
   expect(screen.getByText('Tu pojawią się zapisane ruchy.')).toBeInTheDocument()
-})
-
-it('history points keep 4.5:1 on the card in both schemes', () => {
-  // Same values as --pos / --neg in views.css (light, dark).
-  for (const [fg, card] of [
-    ['#1766cc', '#ffffff'],
-    ['#b3202f', '#ffffff'],
-    ['#7db4ff', '#1c2442'],
-    ['#ff8f9b', '#1c2442'],
-  ]) {
-    expect(contrastRatio(fg!, card!)).toBeGreaterThanOrEqual(4.5)
-  }
 })
 
 const openSettings = () =>

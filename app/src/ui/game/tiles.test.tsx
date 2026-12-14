@@ -7,7 +7,6 @@ import type { Action } from '../../state/actions'
 import type { UndoableState } from '../../state/undo'
 import { createMemoryStorage } from '../../storage/memoryStorage'
 import { saveState } from '../../storage/storage'
-import { contrastRatio, PLAYER_COLORS } from '../../styles/palette'
 import { play, startedGame } from '../../test/play'
 import { GameView } from './GameView'
 import { ScoreCounter } from './ScoreCounter'
@@ -262,19 +261,6 @@ it('clears highlights when only reduced motion flips mid-highlight', async () =>
   await advance(2000)
   expect(counter(/Ala/)).not.toHaveClass('up')
   expect(counter(/Ala/)).not.toHaveClass('bump')
-})
-
-it('tile text pairs reach the required contrast', () => {
-  const WHITE = '#ffffff'
-  for (const colour of PLAYER_COLORS) {
-    // Name, rank, gap, score are large bold white text: 3:1.
-    expect(contrastRatio(WHITE, colour)).toBeGreaterThanOrEqual(3)
-  }
-  // "Teraz" pill: ink on white, small text: 4.5:1.
-  expect(contrastRatio('#1d2340', WHITE)).toBeGreaterThanOrEqual(4.5)
-  // Pop chips: white on ink (+N) and on red-ink (−N), large bold: 3:1.
-  expect(contrastRatio(WHITE, '#1d2340')).toBeGreaterThanOrEqual(3)
-  expect(contrastRatio(WHITE, '#d02a3e')).toBeGreaterThanOrEqual(3)
 })
 
 it('shows a negative score with U+2212 in the tile and its name', () => {

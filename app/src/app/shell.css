@@ -79,6 +79,6 @@
   stroke-linejoin: round;
 }
 .shell-tab[aria-current='page'] {
-  color: #fff;
+  color: var(--on-fill);
   background: var(--sky-ink);
 }

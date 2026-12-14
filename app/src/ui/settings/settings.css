@@ -19,10 +19,6 @@
   accent-color: var(--sky-ink);
   cursor: pointer;
 }
-.settings-volume input[type='range']:focus-visible {
-  outline: 3px solid var(--sky-ink);
-  outline-offset: 2px;
-}
 .settings-volume input[type='range']:disabled {
   opacity: 0.4;
   cursor: default;
@@ -34,7 +30,7 @@
   font: inherit;
   font-weight: 700;
   text-align: left;
-  color: light-dark(#1766cc, #7db4ff);
+  color: var(--link-ink);
   background: none;
   border: 0;
   cursor: pointer;

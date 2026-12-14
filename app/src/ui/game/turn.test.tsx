@@ -2,7 +2,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { renderApp } from '../../test/renderApp'
 import { play, startedGame } from '../../test/play'
-import { contrastRatio } from '../../styles/palette'
 
 const game = () => play(startedGame(['Ala', 'Ola']))
 const saveBtn = () => screen.getByRole('button', { name: 'Zapisz ruch' })
@@ -161,14 +160,6 @@ it('sum and drawn choices update the draft', () => {
     'aria-pressed',
     'false',
   )
-})
-
-it('dock and panel pairs reach contrast and motion is off', () => {
-  // Pressed sum: white on sky-ink; negatives: red-ink on the light card and
-  // a lighter red on the dark card (small bold text: 4.5:1).
-  expect(contrastRatio('#ffffff', '#1766cc')).toBeGreaterThanOrEqual(4.5)
-  expect(contrastRatio('#d02a3e', '#ffffff')).toBeGreaterThanOrEqual(4.5)
-  expect(contrastRatio('#ff8a96', '#1c2442')).toBeGreaterThanOrEqual(4.5)
 })
 
 it('Enter does not save while another tab is shown', () => {

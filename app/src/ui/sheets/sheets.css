@@ -86,7 +86,7 @@
 }
 .setup-check {
   flex: none;
-  color: var(--sky-ink);
+  color: var(--link-ink);
   font-weight: 800;
 }
 [data-reduce-motion] .setup-row {

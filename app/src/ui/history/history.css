@@ -34,12 +34,12 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-/* Ink on the card: 4.5:1 or better in both schemes (views.test.tsx). */
+/* Ink on the card: 4.5:1 or better in both schemes (styles/contrast.test.ts). */
 .history-points.pos {
-  color: light-dark(#1766cc, #7db4ff);
+  color: var(--link-ink);
 }
 .history-points.neg {
-  color: light-dark(#b3202f, #ff8f9b);
+  color: var(--neg-ink);
 }
 .history-empty {
   margin: 0;

@@ -21,13 +21,13 @@
 .kit-btn-primary {
   --c: var(--sky-ink);
   --ring: 0 0 #0000;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--c);
 }
 .kit-btn-danger {
   --c: var(--red-ink);
   --ring: 0 0 #0000;
-  color: #fff;
+  color: var(--on-fill);
   background: var(--c);
 }
 .kit-btn:active:not(:disabled) {

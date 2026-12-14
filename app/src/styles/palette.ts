@@ -6,9 +6,6 @@ export const PLAYER_COLORS = [
   '#9b5cff',
 ] as const
 
-/** Fills that carry small white text (mirrors --sky-ink, --red-ink). */
-export const INK_FILLS = ['#1766cc', '#d02a3e'] as const
-
 function channel(v: number): number {
   const s = v / 255
   return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4

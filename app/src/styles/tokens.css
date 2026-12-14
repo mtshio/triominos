@@ -12,6 +12,13 @@
   /* Fills under small white text: 4.5:1 or better. */
   --sky-ink: #1766cc;
   --red-ink: #d02a3e;
+  /* Text on those fills and on the player-colour tiles. */
+  --on-fill: #ffffff;
+  /* Fixed dark ink for chips over any scheme (white pill text, "+N" pop). */
+  --chip-ink: #1d2340;
+  /* Text colours that stay 4.5:1 on the card (--sky-ink is a fill only). */
+  --link-ink: light-dark(#1766cc, #7db4ff);
+  --neg-ink: light-dark(#b3202f, #ff8f9b);
   --font: 'Baloo 2', -apple-system, system-ui, sans-serif;
   --shadow-depth: 7px;
   --press-depth: 5px;
