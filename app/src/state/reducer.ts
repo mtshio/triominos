@@ -1,4 +1,13 @@
-import { nextStarter, scoreTurn, updateLimitReached } from '../rules'
+import {
+  BONUSES,
+  LIMIT_OPTIONS,
+  MAX_DRAWS,
+  MAX_TILE_SUM,
+  MIN_TILE_SUM,
+  nextStarter,
+  scoreTurn,
+  updateLimitReached,
+} from '../rules'
 import { emptyDraft } from './initial'
 import {
   draftTurn,
@@ -8,6 +17,12 @@ import {
 } from './selectors'
 import type { Action } from './actions'
 import type { AppState, GameState, HistoryEntry, SetupForm } from './types'
+
+const TABS: readonly string[] = ['game', 'rank', 'history', 'settings']
+
+function isInt(x: unknown, min: number, max: number): boolean {
+  return Number.isInteger(x) && (x as number) >= min && (x as number) <= max
+}
 
 function withSetup(state: AppState, setup: SetupForm): AppState {
   return { ...state, ui: { ...state.ui, setup } }
@@ -141,15 +156,19 @@ export function appReducer(state: AppState, action: Action): AppState {
       if (!state.game) return state
       return { ...state, ui: { ...state.ui, sheet: null, endRound: null } }
     case 'switchTab':
+      if (!TABS.includes(action.tab)) return state
       return { ...state, ui: { ...state.ui, tab: action.tab } }
     case 'setupCount': {
       const { setup } = state.ui
+      if (![2, 3, 4].includes(action.count)) return state
       const starter = setup.starter >= action.count ? 0 : setup.starter
       return withSetup(state, { ...setup, count: action.count, starter })
     }
     case 'setupName': {
       const { setup } = state.ui
-      if (action.index < 0 || action.index > 3) return state
+      if (!isInt(action.index, 0, 3) || typeof action.name !== 'string') {
+        return state
+      }
       const names = [...setup.names] as SetupForm['names']
       names[action.index] = action.name
       return withSetup(state, { ...setup, names })
@@ -175,10 +194,11 @@ export function appReducer(state: AppState, action: Action): AppState {
       })
     }
     case 'setupLimit':
+      if (!LIMIT_OPTIONS.includes(action.limit)) return state
       return withSetup(state, { ...state.ui.setup, limit: action.limit })
     case 'setupStarter': {
       const { setup } = state.ui
-      if (action.index < 0 || action.index >= setup.count) return state
+      if (!isInt(action.index, 0, setup.count - 1)) return state
       return withSetup(state, { ...setup, starter: action.index })
     }
     case 'startGame':
@@ -187,6 +207,9 @@ export function appReducer(state: AppState, action: Action): AppState {
       const { game } = state
       if (!game) return state
       const { tileSum } = action
+      if (tileSum !== 'none' && !isInt(tileSum, MIN_TILE_SUM, MAX_TILE_SUM)) {
+        return state
+      }
       const draft = {
         ...game.draft,
         tileSum,
@@ -197,6 +220,7 @@ export function appReducer(state: AppState, action: Action): AppState {
     case 'selectBonus': {
       const { game } = state
       if (!game || game.draft.tileSum === 'none') return state
+      if (!BONUSES.includes(action.bonus)) return state
       return withGame(state, {
         ...game,
         draft: { ...game.draft, bonus: action.bonus },
@@ -204,7 +228,7 @@ export function appReducer(state: AppState, action: Action): AppState {
     }
     case 'selectDrawn': {
       const { game } = state
-      if (!game) return state
+      if (!game || !isInt(action.drawn, 0, MAX_DRAWS)) return state
       return withGame(state, {
         ...game,
         draft: { ...game.draft, drawn: action.drawn },
@@ -251,6 +275,12 @@ export function appReducer(state: AppState, action: Action): AppState {
     case 'endRoundRack': {
       const form = state.ui.endRound
       if (!state.game || !form) return state
+      if (
+        typeof action.value !== 'string' ||
+        !state.game.players.some((p) => p.id === action.playerId)
+      ) {
+        return state
+      }
       return {
         ...state,
         ui: {

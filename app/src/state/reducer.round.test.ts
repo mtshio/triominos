@@ -266,6 +266,32 @@ describe('game over', () => {
     expect(s.game).toBe(over.game)
   })
 
+  it('R6.5 E9 the limit stays reached when a later move drops the score below it', () => {
+    let s = started(2, 200)
+    const p1 = (): number => scores(game(s)).p1
+    const turn = (...actions: Action[]) => {
+      s = run(s, { type: 'setCurrentPlayer', playerId: 'p1' }, ...actions)
+    }
+    for (let i = 0; i < 20 && p1() < 200; i++) {
+      turn(
+        { type: 'selectSum', tileSum: 15 },
+        { type: 'selectBonus', bonus: 70 },
+        { type: 'saveMove' },
+      )
+    }
+    expect(game(s).limitReachedThisRound).toBe(true)
+    for (let i = 0; i < 20 && p1() >= 200; i++) {
+      turn(
+        { type: 'selectSum', tileSum: 'none' },
+        { type: 'selectDrawn', drawn: 3 },
+        { type: 'saveMove' },
+      )
+    }
+    expect(p1()).toBeLessThan(200)
+    s = run(s, open, out('p2'), { type: 'saveEndRound' })
+    expect(s.ui.sheet).toBe('gameOver')
+  })
+
   it('saveEndRound can be undone', () => {
     const reduce = withUndo(appReducer)
     const start = reduce(initialUndoableState(), { type: 'startGame' })

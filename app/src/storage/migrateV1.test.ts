@@ -203,7 +203,26 @@ describe('migrateV1 on legacy shapes', () => {
   })
 })
 
+describe('migrateV1 undo snapshots', () => {
+  it('drops one invalid snapshot and keeps the rest (§6.5)', () => {
+    const bad = JSON.parse(midRound.undo[1])
+    const entry = bad.hist.find((h: { s: number | null }) => h.s !== null)
+    entry.s = 16 // out-of-range tile sum
+    const undo = midRound.undo.map((u, i) =>
+      i === 1 ? JSON.stringify(bad) : u,
+    )
+    const { result } = migrated({ ...midRound, undo })
+    const baseline = migrated(midRound).result
+    expect(result.past).toHaveLength(baseline.past.length - 1)
+  })
+})
+
 describe('migrateV1 mapping rules', () => {
+  it('a view that is an Object.prototype key falls back to the game tab', () => {
+    const { result } = migrated(v1Doc({ view: 'constructor' }))
+    expect(result.app.ui.tab).toBe('game')
+  })
+
   it('returns null for garbage', () => {
     for (const bad of [
       null,
@@ -348,7 +367,8 @@ describe('loadState with the v1 key', () => {
 
   it('falls back to v1 when the new key is missing', () => {
     const s = loadState(fakeStorage({ [V1_KEY]: v1Raw }))
-    expect(s?.app.game?.players.map((p) => p.name)).toEqual([
+    if (s.status !== 'migrated') throw new Error(s.status)
+    expect(s.state.app.game?.players.map((p) => p.name)).toEqual([
       'Ania',
       'Bartek',
       'Celina',
@@ -359,19 +379,26 @@ describe('loadState with the v1 key', () => {
     const fromV1 = migrateV1(afterRound)!
     const v2 = JSON.stringify(toSavedDoc(fromV1))
     const s = loadState(fakeStorage({ [V1_KEY]: v1Raw, [STORAGE_KEY]: v2 }))
-    expect(s).toEqual(fromV1)
+    expect(s).toEqual({ status: 'loaded', state: fromV1 })
   })
 
-  it('uses v1 when the new key is malformed', () => {
-    const s = loadState(
-      fakeStorage({ [V1_KEY]: v1Raw, [STORAGE_KEY]: '{"version":2}' }),
-    )
-    expect(s?.app.game?.round).toBe(1)
+  it('malformed v2 with v1 present is unreadable; v1 is not migrated or touched', () => {
+    const storage = fakeStorage({
+      [V1_KEY]: v1Raw,
+      [STORAGE_KEY]: '{"version":2}',
+    })
+    expect(loadState(storage)).toEqual({
+      status: 'unreadable',
+      raw: '{"version":2}',
+    })
+    expect(storage.getItem(V1_KEY)).toBe(v1Raw)
   })
 
-  it('returns null when neither key holds a valid document', () => {
-    expect(loadState(fakeStorage({ [V1_KEY]: 'nope' }))).toBeNull()
-    expect(loadState(fakeStorage())).toBeNull()
+  it('is empty when neither key holds a valid document', () => {
+    expect(loadState(fakeStorage({ [V1_KEY]: 'nope' }))).toEqual({
+      status: 'empty',
+    })
+    expect(loadState(fakeStorage())).toEqual({ status: 'empty' })
   })
 
   it('never modifies either key', () => {

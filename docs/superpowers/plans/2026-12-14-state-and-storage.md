@@ -226,7 +226,7 @@ Behaviour (parity §4.3, rules §5–§6):
 ### Task 5: v1 fixtures and migration
 
 **Files:**
-- Create: `scripts/capture-v1-fixtures.mjs`, `app/src/storage/fixtures/v1-*.json`, `app/src/storage/v1.ts`, `migrateV1.ts`, `migrateV1.test.ts`
+- Create: `app/scripts/capture-v1-fixtures.mjs`, `app/src/storage/fixtures/v1-*.json`, `app/src/storage/v1.ts`, `migrateV1.ts`, `migrateV1.test.ts`
 - Modify: `storage.ts` (`loadState` falls back to `V1_KEY`)
 
 **Interfaces:**
@@ -250,12 +250,12 @@ Mapping (decisions from `docs/project.md` §6.5):
 - Anything else malformed (no `st`, players not an array, …) → `null`.
 - Scores are derived: if derived scores differ from v1 `players[i].score`, migration still succeeds (history is the record) — the fixture tests prove they match for real data.
 
-- [ ] **Step 1:** Write `scripts/capture-v1-fixtures.mjs`: serve the repo root (static server on a free port), drive the old app with Playwright (`executablePath` from `PW_CHROMIUM_PATH` when set) through these scenarios, and write `JSON.parse(localStorage['triominos-licznik-v1'])` to `app/src/storage/fixtures/`:
+- [ ] **Step 1:** Write `app/scripts/capture-v1-fixtures.mjs`: serve the repo root (static server on a free port), drive the old app with Playwright (`executablePath` from `PW_CHROMIUM_PATH` when set) through these scenarios, and write `JSON.parse(localStorage['triominos-licznik-v1'])` to `app/src/storage/fixtures/`:
   - `v1-mid-round.json`: 3 players (Ania, Bartek, Celina), limit 400; moves: Ania 12 + Most + 1 draw; Bartek 9; Celina 'Brak ruchu' + 3 draws; Ania 15 + Sześciokąt; current = Bartek, draft half-entered (sum 7).
   - `v1-after-round.json`: continue: end round, Ania went out, racks Bartek 17, Celina 10.
   - `v1-blocked-no-limit.json`: 2 players, limit ∞, two moves, blocked round with racks 12 and 23.
   - `v1-game-over.json`: 2 players, limit 200, moves until a player passes 200, end round → over sheet open.
-  Run it with `node scripts/capture-v1-fixtures.mjs` and commit the outputs.
+  Run it with `node app/scripts/capture-v1-fixtures.mjs` and commit the outputs.
 - [ ] **Step 2:** Hand-write `v1-legacy-shapes.json`: history entries **without** `k/s/b/w` (text only, using "Podwójny sześciokąt +60" and "Potrójny sześciokąt +70"), `st.t` without `sum`, `target: 0`, no `view`, one undo string that is not valid JSON.
 - [ ] **Step 3: Write the failing tests** (`migrateV1.test.ts`), each fixture:
   - `migrated scores equal the v1 player scores` (for every fixture, `scores(game)[p_i] === st.players[i].score`)

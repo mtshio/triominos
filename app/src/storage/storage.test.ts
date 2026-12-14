@@ -5,7 +5,7 @@ import { withUndo } from '../state/undo'
 import { initialUndoableState } from '../state/undo'
 import type { Action } from '../state/actions'
 import type { UndoableState } from '../state/undo'
-import { STORAGE_KEY, loadState, saveState } from './storage'
+import { BACKUP_KEY, STORAGE_KEY, loadState, saveState } from './storage'
 import { toSavedDoc } from './schema'
 
 function fakeStorage(initial: Record<string, string> = {}): Storage {
@@ -20,6 +20,10 @@ function fakeStorage(initial: Record<string, string> = {}): Storage {
     removeItem: (k) => void data.delete(k),
     setItem: (k, v) => void data.set(k, String(v)),
   }
+}
+
+function status(storage: Storage) {
+  return loadState(storage).status
 }
 
 const reduce = withUndo(appReducer)
@@ -49,124 +53,196 @@ function savedWith(mutate: (doc: Doc) => void): Storage {
   return fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) })
 }
 
+function limited(maxLength: number): Storage {
+  const storage = fakeStorage()
+  const set = storage.setItem
+  storage.setItem = (k, v) => {
+    if (v.length > maxLength) throw new Error('quota')
+    set(k, v)
+  }
+  return storage
+}
+
 describe('storage v2', () => {
+  it('saveState trims the undo history when the document is too big', () => {
+    const state = realState()
+    const full = JSON.stringify(toSavedDoc(state)).length
+    const empty = JSON.stringify(toSavedDoc({ ...state, past: [] })).length
+    expect(state.past.length).toBeGreaterThan(1)
+    const storage = limited(Math.floor((full + empty) / 2))
+    expect(saveState(storage, state)).toBe('trimmed')
+    const loaded = loadState(storage)
+    if (loaded.status !== 'loaded') throw new Error(loaded.status)
+    expect(loaded.state.app).toEqual(state.app)
+    expect(loaded.state.past.length).toBeLessThan(state.past.length)
+    expect(loaded.state.past).toEqual(
+      state.past.slice(state.past.length - loaded.state.past.length),
+    )
+  })
+
+  it('saveState fails when even an empty history does not fit', () => {
+    const storage = limited(10)
+    expect(saveState(storage, realState())).toBe('failed')
+    expect(storage.getItem(STORAGE_KEY)).toBeNull()
+  })
+
+  it('BACKUP_KEY is distinct from the state key', () => {
+    expect(BACKUP_KEY).toBe('triominos/state-backup')
+  })
+
   it('round-trips a state through save and load', () => {
     const storage = fakeStorage()
     const state = realState()
     expect(state.past.length).toBeGreaterThan(0)
-    expect(saveState(storage, state)).toBe(true)
-    expect(loadState(storage)).toEqual(state)
+    expect(saveState(storage, state)).toBe('ok')
+    expect(loadState(storage)).toEqual({ status: 'loaded', state })
   })
 
   it('round-trips the initial state (no game)', () => {
     const storage = fakeStorage()
     const state = initialUndoableState()
     saveState(storage, state)
-    expect(loadState(storage)).toEqual(state)
+    expect(loadState(storage)).toEqual({ status: 'loaded', state })
   })
 
-  it('returns null when nothing is saved', () => {
-    expect(loadState(fakeStorage())).toBeNull()
+  it('is empty when nothing is saved', () => {
+    expect(loadState(fakeStorage())).toEqual({ status: 'empty' })
   })
 
-  it('returns null for invalid JSON', () => {
-    expect(loadState(fakeStorage({ [STORAGE_KEY]: '{nope' }))).toBeNull()
+  it('is unreadable for invalid JSON', () => {
+    expect(loadState(fakeStorage({ [STORAGE_KEY]: '{nope' }))).toEqual({
+      status: 'unreadable',
+      raw: '{nope',
+    })
   })
 
-  it('returns null for version 1', () => {
-    expect(loadState(savedWith((d) => (d.version = 1)))).toBeNull()
+  it('is unreadable for version 1', () => {
+    expect(loadState(savedWith((d) => (d.version = 1))).status).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for an unknown player id in history', () => {
+  it('is newer for a version 3 document, keeping the raw text', () => {
+    const storage = savedWith((d) => (d.version = 3))
+    expect(loadState(storage)).toEqual({
+      status: 'newer',
+      raw: storage.getItem(STORAGE_KEY),
+    })
+  })
+
+  it('is unreadable for a non-integer or non-numeric version', () => {
+    expect(loadState(savedWith((d) => (d.version = 3.5))).status).toBe(
+      'unreadable',
+    )
+    expect(loadState(savedWith((d) => (d.version = '3'))).status).toBe(
+      'unreadable',
+    )
+  })
+
+  it('is unreadable when ui.endRound is set but the sheet is not endRound', () => {
+    expect(loadState(savedWith((d) => (d.app.ui.sheet = null))).status).toBe(
+      'unreadable',
+    )
+  })
+
+  it('is unreadable when the endRound sheet has no ui.endRound form', () => {
+    expect(loadState(savedWith((d) => (d.app.ui.endRound = null))).status).toBe(
+      'unreadable',
+    )
+  })
+
+  it('is unreadable for an unknown player id in history', () => {
     expect(
-      loadState(savedWith((d) => (d.app.game.history[0].playerId = 'p9'))),
-    ).toBeNull()
+      status(savedWith((d) => (d.app.game.history[0].playerId = 'p9'))),
+    ).toBe('unreadable')
   })
 
-  it('returns null for bonus 45', () => {
+  it('is unreadable for bonus 45', () => {
     expect(
-      loadState(
+      status(
         savedWith((d) => (d.app.game.history[0].turn.placement.bonus = 45)),
       ),
-    ).toBeNull()
+    ).toBe('unreadable')
   })
 
-  it('returns null for limit 0', () => {
-    expect(loadState(savedWith((d) => (d.app.game.limit = 0)))).toBeNull()
+  it('is unreadable for limit 0', () => {
+    expect(status(savedWith((d) => (d.app.game.limit = 0)))).toBe('unreadable')
   })
 
-  it('returns null for more than 60 undo snapshots', () => {
+  it('is unreadable for more than 60 undo snapshots', () => {
     const state = realState()
     const doc = toSavedDoc({
       ...state,
       past: Array.from({ length: 61 }, () => state.past[0]),
     })
     const storage = fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) })
-    expect(loadState(storage)).toBeNull()
+    expect(status(storage)).toBe('unreadable')
   })
 
-  it('returns null when currentPlayerId is not a player', () => {
-    expect(
-      loadState(savedWith((d) => (d.app.game.currentPlayerId = 'p9'))),
-    ).toBeNull()
+  it('is unreadable when currentPlayerId is not a player', () => {
+    expect(status(savedWith((d) => (d.app.game.currentPlayerId = 'p9')))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for a non-integer or infinite points value', () => {
+  it('is unreadable for a non-integer or infinite points value', () => {
+    expect(status(savedWith((d) => (d.app.game.history[0].points = 1.5)))).toBe(
+      'unreadable',
+    )
     expect(
-      loadState(savedWith((d) => (d.app.game.history[0].points = 1.5))),
-    ).toBeNull()
-    expect(
-      loadState(savedWith((d) => (d.app.game.history[0].points = null))),
-    ).toBeNull()
+      status(savedWith((d) => (d.app.game.history[0].points = null))),
+    ).toBe('unreadable')
   })
 
-  it('returns null for a history round beyond the game round', () => {
-    expect(
-      loadState(savedWith((d) => (d.app.game.history[0].round = 5))),
-    ).toBeNull()
+  it('is unreadable for a history round beyond the game round', () => {
+    expect(status(savedWith((d) => (d.app.game.history[0].round = 5)))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null when ui.endRound is set but there is no game', () => {
+  it('is unreadable when ui.endRound is set but there is no game', () => {
     const doc = toSavedDoc(initialUndoableState())
     doc.app.ui.endRound = { mode: null, racks: {} }
-    expect(
-      loadState(fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) })),
-    ).toBeNull()
+    expect(status(fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) }))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for an endRound sheet without a game', () => {
+  it('is unreadable for an endRound sheet without a game', () => {
     const doc = toSavedDoc(initialUndoableState())
     doc.app.ui.sheet = 'endRound'
-    expect(
-      loadState(fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) })),
-    ).toBeNull()
+    expect(status(fakeStorage({ [STORAGE_KEY]: JSON.stringify(doc) }))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for an endRound mode naming an unknown player', () => {
-    expect(
-      loadState(savedWith((d) => (d.app.ui.endRound.mode = 'p9'))),
-    ).toBeNull()
+  it('is unreadable for an endRound mode naming an unknown player', () => {
+    expect(status(savedWith((d) => (d.app.ui.endRound.mode = 'p9')))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for a bad draft', () => {
-    expect(loadState(savedWith((d) => (d.app.game.draft.drawn = 4)))).toBeNull()
-    expect(
-      loadState(savedWith((d) => (d.app.game.draft.tileSum = 16))),
-    ).toBeNull()
+  it('is unreadable for a bad draft', () => {
+    expect(status(savedWith((d) => (d.app.game.draft.drawn = 4)))).toBe(
+      'unreadable',
+    )
+    expect(status(savedWith((d) => (d.app.game.draft.tileSum = 16)))).toBe(
+      'unreadable',
+    )
   })
 
-  it('returns null for duplicate player ids', () => {
-    expect(
-      loadState(savedWith((d) => (d.app.game.players[1].id = 'p1'))),
-    ).toBeNull()
+  it('is unreadable for duplicate player ids', () => {
+    expect(status(savedWith((d) => (d.app.game.players[1].id = 'p1')))).toBe(
+      'unreadable',
+    )
   })
 
-  it('saveState returns false when setItem throws', () => {
+  it('saveState returns failed when setItem throws', () => {
     const storage = fakeStorage()
     storage.setItem = () => {
       throw new Error('quota')
     }
-    expect(saveState(storage, realState())).toBe(false)
+    expect(saveState(storage, realState())).toBe('failed')
   })
 
   it('loadState never throws when getItem throws', () => {
@@ -174,7 +250,7 @@ describe('storage v2', () => {
     storage.getItem = () => {
       throw new Error('denied')
     }
-    expect(loadState(storage)).toBeNull()
+    expect(loadState(storage)).toEqual({ status: 'empty' })
   })
 
   it('loadState never writes or removes any key', () => {

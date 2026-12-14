@@ -3,11 +3,21 @@ import { fromSavedDoc, isSavedDocV2, toSavedDoc } from './schema'
 import type { UndoableState } from '../state/undo'
 
 export const STORAGE_KEY = 'triominos/state'
+/** Where an unreadable document is copied before it is replaced. */
+export const BACKUP_KEY = 'triominos/state-backup'
 /** The current app's key; only read, for migration. */
 export const V1_KEY = 'triominos-licznik-v1'
 
-/** Returns false when the state could not be written. */
-export function saveState(storage: Storage, s: UndoableState): boolean {
+export type LoadResult =
+  | { status: 'loaded'; state: UndoableState }
+  | { status: 'migrated'; state: UndoableState }
+  | { status: 'empty' }
+  | { status: 'unreadable'; raw: string }
+  | { status: 'newer'; raw: string }
+
+export type SaveResult = 'ok' | 'trimmed' | 'failed'
+
+function tryWrite(storage: Storage, s: UndoableState): boolean {
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(toSavedDoc(s)))
     return true
@@ -16,28 +26,58 @@ export function saveState(storage: Storage, s: UndoableState): boolean {
   }
 }
 
-function loadV2(storage: Storage): UndoableState | null {
-  const raw = storage.getItem(STORAGE_KEY)
-  if (raw === null) return null
-  const doc: unknown = JSON.parse(raw)
-  return isSavedDocV2(doc) ? fromSavedDoc(doc) : null
+/**
+ * Saves the state. When the document is too big, the oldest undo snapshots
+ * are dropped (halving `past`) until it fits. Never throws.
+ */
+export function saveState(storage: Storage, s: UndoableState): SaveResult {
+  if (tryWrite(storage, s)) return 'ok'
+  let past = s.past
+  while (past.length > 0) {
+    past = past.slice(Math.ceil(past.length / 2))
+    if (tryWrite(storage, { ...s, past })) return 'trimmed'
+  }
+  return 'failed'
 }
 
-function loadV1(storage: Storage): UndoableState | null {
-  const raw = storage.getItem(V1_KEY)
-  return raw === null ? null : migrateV1(JSON.parse(raw))
-}
-
-/** Valid v2 document, else the migrated v1 document, else null. */
-function attempt(load: (s: Storage) => UndoableState | null, s: Storage) {
+function loadMigrated(storage: Storage): LoadResult {
   try {
-    return load(s)
+    const raw = storage.getItem(V1_KEY)
+    const state = raw === null ? null : migrateV1(JSON.parse(raw))
+    return state ? { status: 'migrated', state } : { status: 'empty' }
   } catch {
-    return null
+    return { status: 'empty' }
   }
 }
 
-/** Never throws, never writes or removes keys. */
-export function loadState(storage: Storage): UndoableState | null {
-  return attempt(loadV2, storage) ?? attempt(loadV1, storage)
+/**
+ * The v1 document is consulted only when the new key is absent. Never throws,
+ * never writes or removes keys.
+ */
+export function loadState(storage: Storage): LoadResult {
+  let raw: string | null
+  try {
+    raw = storage.getItem(STORAGE_KEY)
+  } catch {
+    return { status: 'empty' }
+  }
+  if (raw === null) return loadMigrated(storage)
+  try {
+    const doc: unknown = JSON.parse(raw)
+    if (isSavedDocV2(doc)) {
+      return { status: 'loaded', state: fromSavedDoc(doc) }
+    }
+    if (
+      typeof doc === 'object' &&
+      doc !== null &&
+      'version' in doc &&
+      Number.isInteger(doc.version) &&
+      (doc.version as number) > 2
+    ) {
+      return { status: 'newer', raw }
+    }
+  } catch {
+    // fall through: unreadable
+  }
+  return { status: 'unreadable', raw }
 }

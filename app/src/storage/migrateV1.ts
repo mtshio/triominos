@@ -26,7 +26,7 @@ import type {
 } from '../state/types'
 import { UNDO_LIMIT } from '../state/undo'
 import type { UndoableState } from '../state/undo'
-import { isSavedDocV2, toSavedDoc } from './schema'
+import { isGameState, isSavedDocV2, toSavedDoc } from './schema'
 
 type Rec = Record<string, unknown>
 
@@ -220,7 +220,10 @@ function migrateEndRound(end: unknown, game: GameState): EndRoundForm | null {
 }
 
 function migrateUi(st: Rec, game: GameState | null): UiState {
-  const tab = (typeof st.view === 'string' && TABS[st.view]) || 'game'
+  const tab =
+    (typeof st.view === 'string' && Object.hasOwn(TABS, st.view)
+      ? TABS[st.view]
+      : null) || 'game'
   const setup = migrateSetup(st.setup)
   if (!game) return { tab, sheet: 'setup', setup, endRound: null }
   let sheet: Sheet = null
@@ -259,7 +262,7 @@ export function migrateV1(raw: unknown): UndoableState | null {
   const past = Array.isArray(raw.undo)
     ? raw.undo
         .map(migrateSnapshot)
-        .filter((g): g is GameState => g !== null)
+        .filter((g): g is GameState => g !== null && isGameState(g))
         .slice(-UNDO_LIMIT)
     : []
   const result: UndoableState = {

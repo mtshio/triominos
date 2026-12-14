@@ -247,9 +247,18 @@ undo trivial.
 
 ### 6.5 Storage and migration
 
-- New key: `triominos/state` with `{ version, game, undo }`.
-- On first start, if the new key is missing and `triominos-licznik-v1`
-  exists, **migrate it**:
+- New key: `triominos/state` with the document `{ version: 2, app, past }`
+  (`app` is the game plus UI state, `past` the undo snapshots).
+- Load order: (1) the new key, when present and valid; (2) the v1 key
+  **only when the new key is absent**; (3) a fresh game. A present but
+  unreadable new key is never replaced by v1 data: its text is first copied
+  to `triominos/state-backup` (overwriting an older backup) and a fresh game
+  starts. A document with an integer `version` above 2 is from a newer app:
+  start fresh in memory but **never save**, so the newer document survives.
+- When the document is too big for the quota, saving drops the oldest undo
+  snapshots (halving) until it fits; the app reports `trimmed` or `failed`.
+- When the new key is missing and `triominos-licznik-v1` exists,
+  **migrate it**:
   - players get ids; history entries are matched to players by name (the
     old format has no ids). **Decision:** if two players share a name, their
     old entries go to the first of them, which is what today's stats do;
@@ -332,7 +341,7 @@ into `main`.
 | 2. Rules | `src/rules` complete and tested against `game-rules.md`. |
 | 3. State & storage | Reducer, undo, persistence and v1 migration, all tested. |
 | 4. UI parity | Every view and sheet from §4, styled as today; e2e and screenshot tests green. |
-| 5. Switch over | PWA and deploy; Pages source switched; old files removed from `main`; tested on the real iPad with a saved game. |
+| 5. Switch over | PWA and deploy; Pages source switched; old files removed from `main`; tested on the real iPad with a saved game. Before cutover: store undo snapshots compactly (history is append-only; keep history length instead of copies) so long games stay under Safari's ~5 MB localStorage quota. |
 | 6. Fixes | The known gaps in §4.8. |
 
 **Decision:** during phases 1–4 the new app lives in the repo next to the

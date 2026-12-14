@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { appReducer } from './reducer'
 import { initialAppState } from './initial'
-import { currentPlayer, scores } from './selectors'
+import { currentPlayer, endRoundPreview, parseRack, scores } from './selectors'
 import type { GameState } from './types'
 
 function newGame(): GameState {
@@ -35,5 +35,20 @@ describe('selectors', () => {
   it('currentPlayer returns the player whose turn it is', () => {
     const game = { ...newGame(), currentPlayerId: 'p2' }
     expect(currentPlayer(game)).toEqual({ id: 'p2', name: '' })
+  })
+
+  it('parseRack rejects values above 999 and huge digit strings', () => {
+    expect(parseRack('999')).toBe(999)
+    expect(parseRack('1000')).toBeNull()
+    expect(parseRack('9'.repeat(400))).toBeNull()
+  })
+
+  it('endRoundPreview never throws on huge rack input', () => {
+    const game = newGame()
+    const form = {
+      mode: 'p1',
+      racks: { p2: '9'.repeat(400) },
+    }
+    expect(endRoundPreview(game, form)).toBeNull()
   })
 })

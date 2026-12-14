@@ -141,11 +141,9 @@ function isUi(x: unknown, game: GameState | null): x is UiState {
   if (!isOneOf(x.tab, ['game', 'rank', 'history', 'settings'])) return false
   if (!isOneOf(x.sheet, ['setup', 'endRound', 'gameOver', null])) return false
   if (!isSetup(x.setup)) return false
-  if (game === null) {
-    return (
-      x.endRound === null && x.sheet !== 'endRound' && x.sheet !== 'gameOver'
-    )
-  }
+  // The end-of-round form exists exactly while its sheet is open.
+  if ((x.endRound !== null) !== (x.sheet === 'endRound')) return false
+  if (game === null) return x.sheet !== 'gameOver'
   return x.endRound === null || isEndRound(x.endRound, game)
 }
 

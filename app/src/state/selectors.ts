@@ -44,11 +44,16 @@ export function draftScore(draft: TurnDraft): TurnScore | null {
   return turn ? scoreTurn(turn) : null
 }
 
+/** Racks hold at most a few tiles; this is a generous cap. */
+const MAX_RACK = 999
+
 /** Empty/undefined is 0; non-negative integer text is a number; else null. */
 export function parseRack(value: string | undefined): number | null {
   const text = (value ?? '').trim()
   if (text === '') return 0
-  return /^\d+$/.test(text) ? Number(text) : null
+  if (!/^\d+$/.test(text)) return null
+  const n = Number(text)
+  return Number.isSafeInteger(n) && n <= MAX_RACK ? n : null
 }
 
 /**
