@@ -346,6 +346,12 @@ back; acceptable for home use.
 
 ## 10. After the rebuild (backlog, not planned)
 
+**Requested, to design before phase 4:** a more playful, "explosive" UI with
+game-like elements (gamification), e.g. fireworks and confetti. To be
+discussed (which moments, how much, how it fits the iPadOS look) before
+the UI is rebuilt, so components are built once.
+
+
 Ideas only; each needs its own discussion before work starts.
 
 - English UI and a language switch.
