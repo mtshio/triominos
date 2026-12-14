@@ -44,13 +44,15 @@
 
 .kit-seg {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 6px;
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--ink2) 14%, transparent);
 }
 .kit-seg-opt {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: grid;
   justify-items: center;
   align-content: center;
