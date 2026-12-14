@@ -41,6 +41,14 @@ function Controls() {
       </button>
       <button
         type="button"
+        data-testid="newgame"
+        onClick={() => {
+          dispatch({ type: 'openNewGame' })
+          dispatch({ type: 'startGame' })
+        }}
+      />
+      <button
+        type="button"
         data-testid="undo"
         onClick={() => dispatch({ type: 'undo' })}
       />
@@ -214,11 +222,46 @@ it('tapping a tile makes it the current player', () => {
   expect(tile(/Ala/)).not.toHaveTextContent('Teraz')
 })
 
+it('a new game jumps to 0 with no pop or highlight', async () => {
+  mount(withMoves(['Ala', 'Ola'], [12]))
+  fireEvent.click(screen.getByTestId('newgame'))
+  const el = counter(/Ala/)
+  expect(el).toHaveTextContent('0')
+  expect(el).not.toHaveClass('dn')
+  expect(document.querySelector('.pop')).toBeNull()
+})
+
+it('marks the leader in the accessible name', () => {
+  mount(withMoves(['Ala', 'Ola'], [12]))
+  expect(tile(/Ala/)).toHaveAccessibleName('Ala, 12, prowadzi')
+  expect(tile(/Ala/).querySelector('.crown')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  )
+})
+
+it('clears highlights when only reduced motion flips after a count', async () => {
+  mount(play(startedGame(['Ala', 'Ola'])))
+  save()
+  await advance(2000) // count done, highlight timers still pending
+  reduceMotion()
+  act(() => {
+    window.dispatchEvent(new Event('change'))
+  })
+  await advance(2000)
+  expect(counter(/Ala/)).not.toHaveClass('up')
+  expect(counter(/Ala/)).not.toHaveClass('bump')
+})
+
 it('tile text pairs reach the required contrast', () => {
+  const WHITE = '#ffffff'
   for (const colour of PLAYER_COLORS) {
-    // Name, rank, gap, score and pop are large bold text: 3:1.
-    expect(contrastRatio('#ffffff', colour)).toBeGreaterThanOrEqual(3)
+    // Name, rank, gap, score are large bold white text: 3:1.
+    expect(contrastRatio(WHITE, colour)).toBeGreaterThanOrEqual(3)
   }
   // "Teraz" pill: ink on white, small text: 4.5:1.
-  expect(contrastRatio('#1d2340', '#ffffff')).toBeGreaterThanOrEqual(4.5)
+  expect(contrastRatio('#1d2340', WHITE)).toBeGreaterThanOrEqual(4.5)
+  // Pop chips: white on ink (+N) and on red-ink (−N), large bold: 3:1.
+  expect(contrastRatio(WHITE, '#1d2340')).toBeGreaterThanOrEqual(3)
+  expect(contrastRatio(WHITE, '#d02a3e')).toBeGreaterThanOrEqual(3)
 })

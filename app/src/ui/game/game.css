@@ -37,6 +37,11 @@
     0 0 0 9px var(--c),
     0 var(--shadow-depth) 0 9px color-mix(in srgb, var(--c), #000 28%);
 }
+.tile:active {
+  translate: 0 var(--press-depth);
+  box-shadow: 0 calc(var(--shadow-depth) - var(--press-depth)) 0
+    color-mix(in srgb, var(--c), #000 28%);
+}
 .tile:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 6px;
@@ -82,13 +87,14 @@
   font-variant-numeric: tabular-nums;
   transform-origin: left center;
 }
+/* Highlights sit outside the digits so text stays white on the tile. */
 .sc.up {
-  text-shadow:
-    0 0 16px #fff,
-    0 0 30px var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 0 22px 6px var(--gold);
 }
 .sc.dn {
-  color: #ffe1e4;
+  border-radius: 14px;
+  box-shadow: 0 0 22px 6px var(--red);
 }
 .sc.bump {
   animation: bump 0.4s cubic-bezier(0.2, 1.9, 0.4, 1);
@@ -100,16 +106,19 @@
   position: absolute;
   top: 0;
   right: 0;
+  padding: 0 10px;
   font-size: 28px;
   font-weight: 800;
+  color: #fff;
+  border-radius: 999px;
   pointer-events: none;
   animation: pop 1.2s ease-out forwards;
 }
 .pop.pos {
-  color: var(--gold);
+  background: #1d2340;
 }
 .pop.neg {
-  color: #ffe1e4;
+  background: var(--red-ink);
 }
 .tile .gap {
   display: block;
@@ -193,5 +202,8 @@
   }
   .pop {
     animation: none;
+  }
+  .tile:active {
+    translate: none;
   }
 }

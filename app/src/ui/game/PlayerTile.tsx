@@ -30,7 +30,15 @@ export function PlayerTile({ playerId }: { playerId: PlayerId }) {
   const name = displayName(game.players, playerId)
   const current = game.currentPlayerId === playerId
   const colour = PLAYER_COLORS[index % PLAYER_COLORS.length]
-  const label = `${name}, ${row.score}${current ? `, ${pl.game.now}` : ''}`
+  const crowns = crowned(game).includes(playerId)
+  const label = [
+    name,
+    row.score,
+    crowns && pl.game.leading.toLowerCase(),
+    current && pl.game.now,
+  ]
+    .filter((part) => part !== false)
+    .join(', ')
 
   return (
     <button
@@ -41,13 +49,13 @@ export function PlayerTile({ playerId }: { playerId: PlayerId }) {
       aria-pressed={current}
       onClick={() => dispatch({ type: 'setCurrentPlayer', playerId })}
     >
-      {crowned(game).includes(playerId) && <Crown />}
+      {crowns && <Crown />}
       <span className="nm">
         <span className="rank">{row.rank}.</span>
         <span className="name">{name}</span>
         {current && <span className="now">{pl.game.now}</span>}
       </span>
-      <ScoreCounter value={row.score} />
+      <ScoreCounter value={row.score} animate={game.history.length > 0} />
       <span className="gap">{gapText(row.gap)}</span>
       <span className="pr" aria-hidden="true">
         <i style={{ width: `${row.barPercent}%` }} />

@@ -19,7 +19,14 @@ const easeOutCubic = (k: number) => 1 - (1 - k) ** 3
  * new one (ease-out cubic), glows (`up`) or shakes (`dn`), bumps at the end
  * and shows a `+N`/`−N` pop. Reduced motion jumps and only highlights.
  */
-export function ScoreCounter({ value }: { value: number }) {
+export function ScoreCounter({
+  value,
+  animate = true,
+}: {
+  value: number
+  /** False jumps to the value with no pop or highlight (a new game). */
+  animate?: boolean
+}) {
   const reduced = useReducedMotion()
   const [shown, setShown] = useState(value)
   const [mode, setMode] = useState<Mode>(null)
@@ -31,13 +38,25 @@ export function ScoreCounter({ value }: { value: number }) {
 
   useEffect(() => {
     if (value === target.current) {
-      // Only `reduced` changed: settle a count that was cut short.
-      if (current.current !== value) {
-        current.current = value
-        setShown(value)
-        setMode(null)
-        setBump(false)
-      }
+      // Only `reduced` changed: its cleanup cancelled the timers, so
+      // settle everything.
+      current.current = value
+      setShown(value)
+      setMode(null)
+      setBump(false)
+      setPop(null)
+      return
+    }
+    if (!animate) {
+      target.current = value
+      current.current = value
+      // A new game must show 0 at once; syncing the shown number to the
+      // prop is the point of this effect.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShown(value)
+      setMode(null)
+      setBump(false)
+      setPop(null)
       return
     }
     const from = current.current
@@ -65,7 +84,7 @@ export function ScoreCounter({ value }: { value: number }) {
       const duration = countDuration(delta)
       const t0 = performance.now()
       const step = (now: number) => {
-        const k = Math.min(1, (now - t0) / duration)
+        const k = Math.max(0, Math.min(1, (now - t0) / duration))
         if (k < 1) {
           const v = Math.round(from + delta * easeOutCubic(k))
           current.current = v
@@ -85,7 +104,7 @@ export function ScoreCounter({ value }: { value: number }) {
       cancelAnimationFrame(frame)
       timers.forEach(clearTimeout)
     }
-  }, [value, reduced])
+  }, [value, reduced, animate])
 
   const className = [
     'sc',

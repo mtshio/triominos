@@ -1,13 +1,6 @@
-import { pl } from '../../i18n/pl'
-
 export function Crown() {
   return (
-    <svg
-      className="crown"
-      viewBox="0 0 44 36"
-      role="img"
-      aria-label={pl.game.leading}
-    >
+    <svg className="crown" viewBox="0 0 44 36" aria-hidden="true">
       <path
         d="M4 12l9 8 9-16 9 16 9-8-3 20H7z"
         fill="#ffc531"
