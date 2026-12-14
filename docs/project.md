@@ -335,7 +335,8 @@ into `main`.
 | 6. Fixes | The known gaps in §4.8. |
 
 **Decision:** during phases 1–4 the new app lives in the repo next to the
-current files, so the live app keeps working until phase 5.
+current files, so the live app keeps working until phase 5. The new app
+lives in `app/`.
 
 ## 9. Rollback
 

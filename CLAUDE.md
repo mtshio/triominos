@@ -30,3 +30,16 @@ Pages.
 
 A rewrite to React + Vite + TypeScript (still a PWA) is planned; keep saved
 games working across it.
+
+## Commands
+
+Run from `app/`:
+
+- `npm run dev`: Vite dev server
+- `npm run build`: typecheck, then production build into `dist/`
+- `npm run preview`: serve the production build
+- `npm run typecheck`: `tsc -b`
+- `npm run lint`: ESLint
+- `npm run format`: Prettier check
+- `npm test`: Vitest unit tests
+- `npm run e2e`: Playwright (added in Task 2)
