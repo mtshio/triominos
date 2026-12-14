@@ -100,3 +100,60 @@ test('the end-round sheet fits a 360 px phone', async ({ page }) => {
   expect(m.page).toBeLessThanOrEqual(360)
   expect(m.small).toBe(0)
 })
+
+/** A played game with long-ish names, opened on the given tab. */
+function playedSeed(tab: string): string {
+  const seed = JSON.parse(SEED) as {
+    app: {
+      game: { players: { name: string }[]; history: unknown[] }
+      ui: { tab: string }
+    }
+  }
+  const names = [
+    'Aleksandra Kowalewska-Nowak',
+    'Bartłomiej Wiśniewski',
+    'Cecylia',
+  ]
+  seed.app.game.players.forEach((p, i) => (p.name = names[i]!))
+  const move = (
+    playerId: string,
+    tileSum: number,
+    bonus: 0 | 40,
+    drawn = 0,
+  ) => ({
+    kind: 'move',
+    round: 1,
+    playerId,
+    turn: { placement: { kind: 'tile', tileSum, bonus }, drawn },
+    points: tileSum + bonus - 5 * drawn,
+  })
+  seed.app.game.history = [
+    move('p1', 12, 40),
+    move('p2', 9, 0, 2),
+    move('p3', 3, 0),
+  ]
+  seed.app.ui.tab = tab
+  return JSON.stringify(seed)
+}
+
+for (const [tab, heading] of [
+  ['rank', 'Statystyki graczy'],
+  ['settings', 'Zasady punktacji'],
+] as const) {
+  test(`the ${tab} tab fits a 360 px phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.addInitScript((doc) => {
+      localStorage.setItem('triominos/state', doc)
+    }, playedSeed(tab))
+    await page.goto('/triominos/')
+    await expect(page.getByText(heading)).toBeVisible()
+    const m = (await page.evaluate(`({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth,
+      small: [...document.querySelectorAll('.shell-main button, .shell-main input')]
+        .filter((e) => e.getBoundingClientRect().height < 44).length,
+    })`)) as { scroll: number; client: number; small: number }
+    expect(m.scroll).toBeLessThanOrEqual(m.client)
+    expect(m.small).toBe(0)
+  })
+}

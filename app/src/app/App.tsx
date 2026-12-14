@@ -4,10 +4,14 @@ import { pl } from '../i18n/pl'
 import type { Tab } from '../state/types'
 import { Button } from '../ui/kit/Button'
 import { GameView } from '../ui/game/GameView'
+import { HistoryView } from '../ui/history/HistoryView'
+import { RankView } from '../ui/rank/RankView'
+import { SettingsView } from '../ui/settings/SettingsView'
 import { EndRoundSheet } from '../ui/sheets/EndRoundSheet'
 import { GameOverSheet } from '../ui/sheets/GameOverSheet'
 import { SetupSheet } from '../ui/sheets/SetupSheet'
 import { useSaveMove } from '../ui/game/useSaveMove'
+import '../ui/views.css'
 import './shell.css'
 import { useGame } from './useGame'
 
@@ -98,6 +102,9 @@ export default function App() {
       <h1 className="shell-title">{pl.shell.titles[ui.tab]}</h1>
       <main className="shell-main" data-view={ui.tab}>
         {ui.tab === 'game' && <GameView />}
+        {ui.tab === 'rank' && <RankView />}
+        {ui.tab === 'history' && <HistoryView />}
+        {ui.tab === 'settings' && <SettingsView />}
       </main>
       <nav className="shell-tabbar" aria-label={pl.shell.tabsLabel}>
         {TABS.map((tab) => (
